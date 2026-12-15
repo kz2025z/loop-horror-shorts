@@ -1,0 +1,130 @@
+{
+ "hall": {
+  "file": "assets/lib/hall.jpg",
+  "focus": [
+   0.555,
+   0.6
+  ],
+  "desc": "long dark foggy apartment hallway, a ghost woman in white standing far away at the end"
+ },
+ "elevator": {
+  "file": "assets/lib/elevator.jpg",
+  "focus": [
+   0.5,
+   0.45
+  ],
+  "desc": "elevator doors opening onto a green-lit hallway, girl in red hoodie seen from behind"
+ },
+ "hall_girl": {
+  "file": "assets/lib/hall_girl.jpg",
+  "focus": [
+   0.62,
+   0.45
+  ],
+  "desc": "girl in red hoodie walking away down a green foggy hallway with doors on both sides"
+ },
+ "exit": {
+  "file": "assets/lib/exit.jpg",
+  "focus": [
+   0.6,
+   0.35
+  ],
+  "desc": "metal fire exit door under a glowing green EXIT sign"
+ },
+ "door": {
+  "file": "assets/lib/door.jpg",
+  "focus": [
+   0.5,
+   0.45
+  ],
+  "desc": "old apartment door slightly open, pitch black gap inside (Room 444)"
+ },
+ "fingers": {
+  "file": "assets/lib/fingers.jpg",
+  "focus": [
+   0.5,
+   0.45
+  ],
+  "desc": "pale clawed grey hands sliding round the edge of a door from darkness"
+ },
+ "exit_ghost": {
+  "file": "assets/lib/exit_ghost.jpg",
+  "focus": [
+   0.54,
+   0.49
+  ],
+  "desc": "faceless ghost woman in white standing under a green exit sign at the end of the hallway"
+ },
+ "stairs": {
+  "file": "assets/lib/stairs.jpg",
+  "focus": [
+   0.55,
+   0.5
+  ],
+  "desc": "girl in red hoodie running down a dark concrete stairwell, motion blur"
+ },
+ "cctv": {
+  "file": "assets/lib/cctv.jpg",
+  "focus": [
+   0.6,
+   0.62
+  ],
+  "desc": "high CCTV view of a stairwell, ghost woman in white at the bottom looking up at the camera"
+ },
+ "face": {
+  "file": "assets/lib/face.jpg",
+  "focus": [
+   0.5,
+   0.35
+  ],
+  "desc": "extreme close-up of a dead ghost face, cracked grey skin, dark eyes (jump scare)"
+ },
+ "bed": {
+  "file": "assets/lib/bed.jpg",
+  "focus": [
+   0.55,
+   0.4
+  ],
+  "desc": "girl in red hoodie sitting on her bed at night lit by her phone, frightened"
+ },
+ "phone": {
+  "file": "assets/lib/phone.jpg",
+  "focus": [
+   0.6,
+   0.35
+  ],
+  "desc": "close-up of a hand holding a glowing smartphone in the dark"
+ },
+ "cam": {
+  "file": "assets/lib/cam.jpg",
+  "focus": [
+   0.45,
+   0.4
+  ],
+  "desc": "security camera on the ceiling of a red-lit foggy hallway"
+ },
+ "front": {
+  "file": "assets/lib/front.jpg",
+  "focus": [
+   0.4,
+   0.6
+  ],
+  "desc": "inside a dark apartment looking at the closed front door"
+ },
+ "peep": {
+  "file": "assets/lib/peep.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "desc": "empty green hallway (use with the peephole move)"
+ },
+ "inside": {
+  "file": "assets/lib/inside.jpg",
+  "focus": [
+   0.73,
+   0.5
+  ],
+  "desc": "her bedroom at night: she sleeps while a figure in her own red hoodie stands over her"
+ }
+}

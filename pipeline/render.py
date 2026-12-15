@@ -1,0 +1,415 @@
+"""Render one episode JSON into a finished vertical video: narration, shots, captions, sound, end card.
+
+Usage: python pipeline/render.py EPISODE.json OUT.mp4 [stills t1 t2 ...]
+Needs the Kokoro model files in $KOKORO_DIR and the Special Elite font installed.
+"""
+import datetime as dt, json, math, os, re, subprocess, sys
+
+import cairocffi as cairo, cv2, numpy as np, soundfile as sf
+from scipy.signal import butter, fftconvolve, sosfilt
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sfx as X  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+W, H, FPS = 1080, 1920, 30
+PALE, BLOOD = (0.9, 0.9, 0.85), (0.82, 0.08, 0.06)
+NUM = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+       "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
+
+# ---------------------------------------------------------------- narration
+def narrate(lines):
+    from kokoro_onnx import Kokoro
+    kd = os.environ.get("KOKORO_DIR", "models")
+    k = Kokoro(os.path.join(kd, "kokoro-v1.0.onnx"), os.path.join(kd, "voices-v1.0.bin"))
+    SR = 24000
+
+    def reverb(x, secs, wet):
+        n = int(secs * SR); ir = np.random.default_rng(1).normal(0, 1, n) * np.exp(-np.linspace(0, 7, n)); ir[0] = 0
+        y = fftconvolve(x, ir); y = np.pad(y, (0, max(0, len(x) + n - len(y))))[:len(x) + n]
+        xx = np.concatenate([x, np.zeros(n)])
+        return (1 - wet) * xx / np.abs(xx).max() + wet * y / np.abs(y).max()
+
+    def say(text):
+        out = []
+        for ph in re.split(r"(?<=[,.!?…])\s+", text.strip()):
+            if not ph:
+                continue
+            a, _ = k.create(ph, voice="af_nicole", speed=0.95, lang="en-us")
+            nz = np.where(np.abs(a) > 0.01)[0]; a = a[max(0, nz[0] - 100):nz[-1] + 300]
+            out += [a, np.zeros(int((0.35 if ph.endswith((".", "?", "!", "…")) else 0.18) * SR), np.float32)]
+        x = np.concatenate(out[:-1])
+        x = sosfilt(butter(2, 90, "hp", fs=SR, output="sos"), x)
+        return reverb(x, 0.9, 0.16)
+
+    clips, t, cues = [], 0.25, []
+    for ln in lines:
+        if ln["say"].strip():
+            a = say(ln["say"]); dur = len(a) / SR - 0.6
+            clips.append((t, a)); ln["t0"], ln["t1"] = t, t + dur
+            cues.append(dict(start=t, end=t + dur, text=ln["cap"]))
+        else:
+            dur = 0.0; ln["t0"] = ln["t1"] = t
+        t = ln["t1"] + 0.2 + ln.get("pause_after", 0)
+    total = t + 0.8
+    track = np.zeros(int((total + 2) * SR))
+    for st, a in clips:
+        i = int(st * SR); track[i:i + len(a)] += a[:len(track) - i]
+    track *= 0.9 / np.abs(track).max()
+    return track[:int(total * SR)], SR, cues, total
+
+
+# ---------------------------------------------------------------- pictures
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+VIG = np.clip(1 - 1.15 * (((xx - W / 2) / W) ** 2 + ((yy - H * 0.45) / (H * 0.8)) ** 2), 0.06, 1)[..., None]
+_rng = np.random.default_rng(1)
+NOISE = [cv2.resize(_rng.normal(0, 11, (H // 2, W // 2)).astype(np.float32), (W, H))[..., None] for _ in range(10)]
+_r = np.sqrt((xx - W / 2) ** 2 + (yy - H * 0.45) ** 2) / (W * 0.48)
+_k = 1 + 0.55 * _r ** 2
+FISH_X = (W / 2 + (xx - W / 2) / _k).astype(np.float32)
+FISH_Y = (H * 0.45 + (yy - H * 0.45) / _k).astype(np.float32)
+PEEP = np.clip((1.0 - _r) * 6, 0, 1)[..., None]
+LIB = json.load(open(os.path.join(ROOT, "assets", "lib", "library.json")))
+_img = {}
+
+
+def img(name):
+    if name not in _img:
+        _img[name] = cv2.resize(cv2.imread(os.path.join(ROOT, LIB[name]["file"])), (W, H), interpolation=cv2.INTER_LINEAR)
+    return _img[name]
+
+
+def ramp(t, a, b):
+    return 0.0 if t <= a else 1.0 if t >= b else (t - a) / (b - a)
+
+
+def flick(t, rate=17):
+    return int(math.sin(t * rate) + math.sin(t * rate * 2.3 + 1) > -0.2)
+
+
+def shake(t, a):
+    return (math.sin(t * 53) * a, math.cos(t * 41) * a)
+
+
+def view(name, zoom, k=0.0, sh=(0, 0), deg=0.0):
+    fx, fy = LIB[name].get("focus", (0.5, 0.5))
+    cx, cy = W / 2 + (fx * W - W / 2) * k, H / 2 + (fy * H - H / 2) * k
+    M = np.float32([[zoom, 0, W / 2 - zoom * cx + sh[0]], [0, zoom, H / 2 - zoom * cy + sh[1]]])
+    im = cv2.warpAffine(img(name), M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    if deg:
+        R = cv2.getRotationMatrix2D((W / 2, H * 0.35), deg, 1.0 + abs(deg) * 0.006)
+        im = cv2.warpAffine(im, R, (W, H), borderMode=cv2.BORDER_REFLECT)
+    return im
+
+
+def grade(im, bright, fi):
+    f = im.astype(np.float32)
+    f = f * 0.58 + f.mean(axis=2, keepdims=True) * 0.42
+    f = (f / 255) ** 1.3 * 255 * bright * VIG
+    f[..., 2] *= 0.92
+    f += NOISE[fi % 10]
+    return np.clip(f, 0, 255).astype(np.uint8)
+
+
+def glitch(im, amt, fi):
+    if amt <= 0:
+        return im
+    r = np.random.default_rng(fi); out = im.copy()
+    for _ in range(int(3 + 12 * amt)):
+        y = int(r.integers(0, H - 80)); h = int(r.integers(6, 80))
+        out[y:y + h] = np.roll(out[y:y + h], int(r.integers(-160, 160) * amt), axis=1)
+    if amt > 0.6:
+        st = cv2.resize(r.integers(0, 255, (H // 6, W // 6), dtype=np.uint8), (W, H), interpolation=cv2.INTER_NEAREST)
+        out = cv2.addWeighted(out, 1.6 - amt, cv2.merge([st] * 3), amt - 0.6, 0)
+    return out
+
+
+def light_level(kind, t, lt, d):
+    if kind == "flicker":
+        return 0.8 * (0.4 + 0.6 * flick(t, 19))
+    if kind == "dying":
+        b = 0.85
+        for at, v in ((0.35, 0.55), (0.6, 0.3), (0.82, 0.08)):
+            if lt > at * d:
+                b = v
+        return b
+    if kind == "dark":
+        return 0.22 + 0.25 * flick(t, 7) * (math.sin(t * 2.1) > 0.3)
+    return 0.8
+
+
+class Shot:
+    def __init__(self, a, b, ln, scare_img, knocks):
+        self.a, self.b, self.ln, self.knocks = a, b, ln, knocks
+        self.name = scare_img if ln["move"] == "scare" else ln["img"]
+
+    def draw(self, t, fi):
+        ln, lt, d = self.ln, t - self.a, max(0.3, self.b - self.a)
+        p = lt / d; mv = ln["move"]; sh = (0, 0); deg = 0.0; k = 0.5
+        if mv == "push": z = 1.02 + 0.1 * p
+        elif mv == "pull": z = 1.14 - 0.11 * p
+        elif mv == "drift": z, sh = 1.1, (60 - 120 * p, 0)
+        elif mv == "shake": z, sh = 1.08 + 0.1 * p, shake(t, 14)
+        elif mv == "tilt": z, deg = 1.04 + 0.04 * p, -9 * ramp(p, 0.15, 0.8)
+        elif mv == "peephole": z = 1.0 + 0.03 * math.sin(lt * 1.3) + 0.04 * p
+        elif mv == "reveal": z, k = 1.0 + 0.4 * ramp(p, 0.3, 1.0) ** 2, 1.0
+        else: z, sh = 1.04 + 0.1 * p, shake(t, 8)  # scare
+        if any(0 < t - kt < 0.18 for kt in self.knocks):
+            sh = shake(t, 16)
+        bright = light_level(ln["light"], t, lt, d)
+        if mv == "scare":
+            bright = 1.6 if lt < 0.1 else 0.9
+        im = grade(view(self.name, z, k, sh, deg), bright, fi)
+        if mv == "peephole":
+            im = (cv2.remap(im, FISH_X, FISH_Y, cv2.INTER_LINEAR).astype(np.float32) * PEEP).astype(np.uint8)
+        gin = 0.25 if ln["overlay"] == "cctv" or mv == "scare" else 0.0
+        gout = 0.5 if mv == "scare" else 0.0
+        g = 1 - lt / gin if gin and lt < gin else 0.0
+        if gout and lt > d - gout:
+            g = max(g, (lt - (d - gout)) / gout)
+        return glitch(im, g, fi)
+
+
+# ---------------------------------------------------------------- overlays
+def rounded(c, x, y, w, h, r):
+    c.new_sub_path()
+    c.arc(x + w - r, y + r, r, -math.pi / 2, 0); c.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    c.arc(x + r, y + h - r, r, math.pi / 2, math.pi); c.arc(x + r, y + r, r, math.pi, 1.5 * math.pi); c.close_path()
+
+
+def hud(c, fi, clock, date):
+    c.select_font_face("DejaVu Sans Mono", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(42)
+    c.set_source_rgba(0.95, 0.95, 0.9, 0.85)
+    c.move_to(60, 115); c.show_text("CAM 04 · FLOOR 4")
+    c.move_to(60, H - 80); c.show_text(f"{date}  {clock}")
+    if (fi // 15) % 2 == 0:
+        c.arc(W - 190, 101, 15, 0, 2 * math.pi); c.set_source_rgb(0.9, 0.1, 0.1); c.fill()
+        c.set_source_rgba(0.95, 0.95, 0.9, 0.85); c.move_to(W - 162, 115); c.show_text("REC")
+
+
+def notif(c, body, a, y=230):
+    y = y - 60 * (1 - a); x0, w, h = 90, W - 180, 190
+    rounded(c, x0, y, w, h, 36); c.set_source_rgba(0.1, 0.1, 0.12, 0.88 * a); c.fill()
+    c.arc(x0 + 70, y + 70, 34, 0, 2 * math.pi); c.set_source_rgba(0.7, 0.06, 0.05, a); c.fill()
+    c.select_font_face("DejaVu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(30)
+    c.set_source_rgba(1, 1, 1, a); c.move_to(x0 + 57, y + 81); c.show_text("?")
+    c.set_font_size(36); c.move_to(x0 + 130, y + 62); c.show_text("Room 444")
+    c.select_font_face("DejaVu Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL); c.set_font_size(30)
+    c.set_source_rgba(0.75, 0.75, 0.78, a); c.move_to(W - x0 - 130, y + 62); c.show_text("now")
+    c.set_source_rgba(0.95, 0.95, 0.95, a); c.set_font_size(38); c.move_to(x0 + 130, y + 128); c.show_text(body[:30])
+
+
+def chunks(cue):
+    groups, cur = [], []
+    for w in cue["text"].split():
+        cur.append(w)
+        if len(cur) == 3 or w[-1] in ".,?!":
+            groups.append(cur); cur = []
+    if cur:
+        groups.append(cur)
+    tot = sum(len(" ".join(g)) for g in groups) or 1; t = cue["start"]; out = []
+    for g in groups:
+        d = (cue["end"] - cue["start"]) * len(" ".join(g)) / tot
+        out.append((t, t + d + 0.12, g)); t += d
+    return out
+
+
+# ---------------------------------------------------------------- the episode
+class Episode:
+    def __init__(self, ep):
+        self.ep = ep
+        part, slot = ep["part"], ep["slot"]
+        nxt_time = ("5:55", "Today. At five fifty-five.", "TODAY") if slot == "444" else ("4:44", "Tomorrow. At four forty-four.", "TOMORROW")
+        n1 = NUM[part + 1] if part + 1 < len(NUM) else str(part + 1)
+        q = ep["question"]
+        self.end_lines = [
+            {"say": q["say"], "cap": "", "pause_after": 0.3},
+            {"say": f"Part {n1}. {nxt_time[1]}", "cap": "", "pause_after": 0.2},
+            {"say": "Subscribe... before the lights go out.", "cap": "", "pause_after": 0.6},
+        ]
+        self.next_big, self.next_small = nxt_time[0], f"PART {part + 1} · {nxt_time[2]}"
+        self.lines = ep["lines"] + self.end_lines
+        self.nar, self.nsr, cues, self.T = narrate(self.lines)
+        self.END = self.end_lines[0]["t0"] - 0.3
+        self.ch = [c for cue in cues for c in chunks(cue) if cue["start"] < self.END]
+        self.clock = "04:44" if slot == "444" else "05:55"
+        self.date = dt.date.today().isoformat()
+        self.shots = []
+        story = ep["lines"]
+        for i, ln in enumerate(story):
+            a = 0.0 if i == 0 else story[i]["t0"] - 0.05
+            b = story[i + 1]["t0"] - 0.05 if i + 1 < len(story) else self.END
+            if ln["move"] == "scare":
+                b = max(b, a + 1.6)
+            knocks = []
+            if "knock3" in ln["sfx"]:
+                knocks = [ln["t1"] + 0.2 + 0.7 * j for j in range(3)]
+            elif "knock1" in ln["sfx"]:
+                knocks = [ln["t1"] + 0.3]
+            ln["_knocks"] = knocks
+            self.shots.append(Shot(a, b, ln, ep["scare_img"], knocks))
+
+    def overlay(self, im, t, fi, shot):
+        a = np.ascontiguousarray(cv2.cvtColor(im, cv2.COLOR_BGR2BGRA))
+        s = cairo.ImageSurface.create_for_data(memoryview(a.reshape(-1)), cairo.FORMAT_ARGB32, W, H)
+        c = cairo.Context(s)
+        if shot is not None:
+            ln, lt = shot.ln, t - shot.a
+            if ln["overlay"] == "cctv":
+                hud(c, fi, f"{self.clock}:{int(lt) + 12 + int(shot.a) % 40:02d}", self.date)
+            if ln["overlay"] == "phone" and ln.get("phone"):
+                msgs = [m.strip() for m in ln["phone"].split("|") if m.strip()][:2]
+                for j, m in enumerate(msgs):
+                    at = 0.5 + j * max(1.2, (shot.b - shot.a - 1.0) / 2)
+                    if lt > at:
+                        notif(c, m, min(1, (lt - at) / 0.35), y=230 + 220 * j)
+        c.select_font_face("Special Elite", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        if t < self.END:
+            for st, en, g in self.ch:
+                if st <= t < en:
+                    c.set_font_size(86); line = " ".join(g)
+                    x = W / 2 - c.text_extents(line)[4] / 2
+                    al = 0.9 + 0.1 * math.sin(t * 31)
+                    for wd in g:
+                        bare = wd.strip(".,?!…'\"")
+                        hi = any(ch.isdigit() for ch in wd) or (bare.isupper() and len(bare) > 1)
+                        for dx, dy, aa in ((0, 0, 0.55), (3, 4, 0.8)):
+                            c.move_to(x + dx, 1430 + dy); c.text_path(wd)
+                            c.set_source_rgba(0, 0, 0, aa); c.set_line_width(10); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke()
+                        c.move_to(x, 1430); c.text_path(wd)
+                        c.set_source_rgba(*(BLOOD if hi else PALE), al); c.fill()
+                        x += c.text_extents(wd + " ")[4]
+                    break
+        else:
+            lt = t - self.END
+            q, e1, e2 = self.ep["question"], self.end_lines[1]["t0"] - self.END, self.end_lines[2]["t0"] - self.END
+
+            def centre(txt, y, size, rgb, al):
+                c.set_font_size(size); te = c.text_extents(txt)
+                if te[2] > W - 100:
+                    size *= (W - 100) / te[2]; c.set_font_size(size); te = c.text_extents(txt)
+                c.move_to(W / 2 - te[2] / 2 - te[0], y); c.set_source_rgba(*rgb, al); c.show_text(txt)
+            fade = 1 - ramp(lt, e2 - 0.4, e2)
+            al = ramp(lt, 0.2, 0.7) * fade
+            centre(q.get("cap1", "").upper(), 760, 92, PALE, al)
+            centre(q.get("cap2", "").upper(), 870, 92, PALE, al)
+            centre("comment below", 960, 54, BLOOD, al)
+            al2 = ramp(lt, e1 - 0.2, e1 + 0.3) * fade
+            centre(self.next_big, 1180, 200, BLOOD, al2)
+            centre(self.next_small, 1270, 54, PALE, al2)
+            al3 = ramp(lt, e2, e2 + 0.4)
+            if al3 > 0:
+                pop = 1 + 0.06 * math.sin(min(1, (lt - e2) / 0.4) * math.pi)
+                bw, bh = 640 * pop, 150 * pop
+                rounded(c, W / 2 - bw / 2, 860 - bh / 2, bw, bh, 26); c.set_source_rgba(0.78, 0.06, 0.05, al3); c.fill()
+                centre("SUBSCRIBE", 860 + 30 * pop, 84 * pop, (1, 1, 1), al3)
+                centre("before the lights go out", 1050, 54, PALE, al3 * (0.85 + 0.15 * math.sin(t * 9)))
+        s.flush()
+        return cv2.cvtColor(a, cv2.COLOR_BGRA2BGR)
+
+    def frame(self, fi):
+        t = fi / FPS
+        for sh in self.shots:
+            if sh.a <= t < sh.b:
+                return self.overlay(sh.draw(t, fi), t, fi, sh)
+        return self.overlay(np.zeros((H, W, 3), np.uint8), t, fi, None)
+
+    # ------------------------------------------------------------ sound
+    def sound(self, path):
+        m = X.Mix(self.T); t = m.t
+        m.a += X.lpf(X.R.standard_normal(m.N), 180) * 0.5
+        scare_t = next((sh.a for sh in self.shots if sh.ln["move"] == "scare"), self.END - 2)
+        lvl = np.interp(t, [0, scare_t * 0.5, scare_t, scare_t + 2, self.END + 0.6, self.T], [0.06, 0.08, 0.15, 0.1, 0.02, 0.03])
+        m.a += lvl * (np.sin(2 * np.pi * 44 * t) + np.sin(2 * np.pi * 46.5 * t) + 0.3 * np.sin(2 * np.pi * 88.7 * t))
+        hb = None
+        for i, sh in enumerate(self.shots):
+            ln, a, b = sh.ln, sh.a, sh.b
+            if i and (ln["overlay"] == "cctv" or ln["move"] == "scare" or self.shots[i - 1].ln["move"] == "scare"):
+                m.add(X.static(0.25), a - 0.1, 0.35)
+            if ln["overlay"] == "cctv":
+                s = m.span(a, b); m.a[s] += 0.03 * np.sin(2 * np.pi * 60 * t[s])
+            if ln["overlay"] == "phone" and ln.get("phone"):
+                msgs = [x for x in ln["phone"].split("|") if x.strip()][:2]
+                for j in range(len(msgs)):
+                    at = a + 0.5 + j * max(1.2, (b - a - 1.0) / 2)
+                    n = int(0.6 * X.SR); x = np.arange(n) / X.SR
+                    m.add((np.sin(2 * np.pi * 1318 * x) + 0.6 * np.sin(2 * np.pi * 1760 * x)) * X.env(n, 0.003, 0.15) * 0.35, at)
+            if ln["light"] == "dying":
+                for f in (0.35, 0.6, 0.82):
+                    m.add(X.clunk(90) * 0.5, a + f * (b - a))
+            if ln["light"] == "flicker":
+                for k in range(int((b - a) * 3)):
+                    m.add(X.bp(X.R.standard_normal(int(0.05 * X.SR)), 2000, 6000) * 0.08, a + k / 3 + 0.1)
+            if ln["move"] == "scare":
+                m.add(X.boom(2.4, 42), a, 1.0); m.add(X.screech(1.0), a, 0.6)
+            if ln["move"] == "tilt":
+                n = int(2.4 * X.SR); m.add(X.bp(X.R.standard_normal(n), 900, 1600) * 0.25 * np.sin(np.pi * np.arange(n) / n), a + 0.3)
+            if ln["move"] == "reveal":
+                m.add(X.whoosh(1.2, rev=True), b - 1.3, 0.8)
+            at = a + 0.15
+            for s in ln["sfx"]:
+                if s in ("knock3", "knock1"):
+                    for kt in ln["_knocks"]:
+                        m.add(X.knock(), kt, 1.3)
+                elif s == "door_creak": m.add(X.creak(2.6, 50, 80), at, 0.6)
+                elif s == "floor_creak": m.add(X.creak(1.4, 60, 70), at, 0.45)
+                elif s == "footsteps":
+                    for k in range(6): m.add(X.step(0.8), at + k * 0.55, 0.6)
+                elif s == "running":
+                    for k in range(10): m.add(X.step(1.0), at + k * 0.28, 0.7)
+                elif s == "phone_buzz":
+                    for k in range(2):
+                        n = int(0.35 * X.SR); x = np.arange(n) / X.SR
+                        m.add(np.sign(np.sin(2 * np.pi * 150 * x)) * X.env(n, 0.005, 0.2) * 0.3, at + k * 0.2)
+                elif s == "whisper": m.add(X.whisper(1.4), at + 0.4, 0.3)
+                elif s == "breath": m.add(X.breath(True, 0.6), at, 0.5); m.add(X.breath(False, 0.6), at + 0.8, 0.4)
+                elif s == "static": m.add(X.static(0.5), at, 0.35)
+                elif s == "whoosh": m.add(X.whoosh(0.9), at, 0.5)
+                elif s == "clunk": m.add(X.clunk(110) * 0.6, at)
+                elif s == "scratch": m.add(X.scratch(1.8), at, 0.5)
+                elif s == "elevator_ding": m.add(X.ding(), at, 0.5)
+                elif s == "door_slam": m.add(X.clunk(70), at, 1.0); m.add(X.boom(1.2, 60), at, 0.4)
+                elif s == "drip":
+                    for k in range(5):
+                        n = int(0.12 * X.SR); x = np.arange(n) / X.SR
+                        m.add(np.sin(2 * np.pi * (1400 - 4000 * x) * x) * X.env(n, 0.002, 0.03) * 0.3, at + k * 0.9)
+                elif s == "giggle": m.add(X.whisper(0.9), at + 0.3, 0.35)
+                elif s == "heartbeat_start": hb = at
+        if hb is not None and hb < scare_t:
+            X.heartbeat(hb, scare_t, 70, 130, m, 0.5)
+        for k in range(int(self.T - self.END - 1)):
+            m.add(X.knock() * 0.25, self.END + 0.7 + k, 0.5)
+        nar = np.interp(t, np.arange(len(self.nar)) / self.nsr, self.nar)
+        e = np.convolve(np.abs(nar), np.ones(4800) / 4800, mode="same")
+        out = np.tanh(m.a * 1.1) * 0.75 * (1 - 0.45 * np.clip(e / 0.03, 0, 1)) + 0.95 * nar
+        out *= 0.88 / np.abs(out).max()
+        sf.write(path, out.astype(np.float32), X.SR)
+
+
+def main():
+    ep = json.load(open(sys.argv[1])); out = sys.argv[2]
+    E = Episode(ep)
+    print(f"Part {ep['part']}: {E.T:.1f} s, end card at {E.END:.1f} s")
+    if len(sys.argv) > 3 and sys.argv[3] == "stills":
+        ts = [float(x) for x in sys.argv[4:]] or [1, E.T * 0.3, E.T * 0.6, E.END - 1, E.END + 4]
+        cv2.imwrite(out, np.hstack([cv2.resize(E.frame(round(x * FPS)), (270, 480), interpolation=cv2.INTER_AREA) for x in ts]))
+        return
+    wav = out + ".wav"
+    E.sound(wav)
+    tmp = out + ".part.mp4"
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
+                          "-r", str(FPS), "-i", "-", "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "libx264",
+                          "-preset", "veryfast", "-crf", "25", "-maxrate", "6M", "-bufsize", "12M", "-pix_fmt", "yuv420p",
+                          "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", tmp], stdin=subprocess.PIPE)
+    for fi in range(int(E.T * FPS)):
+        p.stdin.write(E.frame(fi).tobytes())
+    p.stdin.close()
+    if p.wait() != 0:
+        sys.exit("ffmpeg failed")
+    os.replace(tmp, out); os.remove(wav)
+    json.dump({"duration": E.T}, open(out + ".json", "w"))
+    print("rendered", out)
+
+
+if __name__ == "__main__":
+    main()
