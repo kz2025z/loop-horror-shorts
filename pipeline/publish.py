@@ -76,8 +76,7 @@ def youtube(ep, video, date):
             "\n\n#horrorstory #liminalspace #analoghorror #scarystories #shorts")
     body = {"snippet": {"title": ep["youtube_title"][:100], "description": desc[:4900], "categoryId": "1",
                         "tags": TAGS, "defaultLanguage": "en"},
-            "status": {"privacyStatus": "private", "publishAt": when.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                       "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}}
+            "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}}
     size = os.path.getsize(video)
     r = requests.post(YT_UP, data=json.dumps(body), timeout=60, headers={
         "Authorization": f"Bearer {yt_token()}", "Content-Type": "application/json; charset=UTF-8",
@@ -90,8 +89,24 @@ def youtube(ep, video, date):
     if r2.status_code >= 300:
         sys.exit(f"YouTube upload failed {r2.status_code}: {r2.text[:400]}")
     vid = r2.json()["id"]
-    ep["youtube"] = f"https://youtube.com/shorts/{vid}"
-    print(f"YouTube: {ep['youtube']} goes public {when:%d %b %H:%M} IST")
+    ep["youtube"] = f"https://youtube.com/shorts/{vid}"; ep["youtube_id"] = vid
+    print(f"YouTube: {ep['youtube']} uploaded as private; it is made public at {when:%d %b %H:%M} IST")
+
+
+def youtube_public(ep):
+    """YouTube ignores publishAt for this API project, so the video is switched to public at the slot time instead."""
+    vid = ep.get("youtube_id")
+    if not vid:
+        print("::warning::no YouTube video to make public"); return
+    for attempt in range(3):
+        r = requests.put(f"{YT_API}/videos?part=status", timeout=30, headers={"Authorization": f"Bearer {yt_token()}"},
+                         json={"id": vid, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False,
+                                                     "containsSyntheticMedia": True, "embeddable": True,
+                                                     "license": "youtube", "publicStatsViewable": True}})
+        if r.status_code < 300 and r.json()["status"]["privacyStatus"] == "public":
+            print("YouTube public:", ep["youtube"]); return
+        print("retry make public:", r.status_code, r.text[:200]); time.sleep(20)
+    print("::error::could not make the YouTube video public")
 
 
 # ------------------------------------------------------------------ Instagram (Buffer)
@@ -141,6 +156,8 @@ def instagram(ep, video, date):
     wait = (when - dt.datetime.now(dt.timezone.utc)).total_seconds() - 30
     if wait > 0:
         print(f"waiting {wait / 60:.1f} min until {when:%H:%M} IST", flush=True); time.sleep(wait)
+    if os.environ.get("YT_REFRESH_TOKEN"):
+        youtube_public(ep)
     res = gql("""mutation($input: CreatePostInput!) { createPost(input: $input) {
                  ... on PostActionSuccess { post { id } } ... on MutationError { message } } }""",
               {"input": {"channelId": ig, "text": caption, "schedulingType": "automatic", "mode": "shareNow",

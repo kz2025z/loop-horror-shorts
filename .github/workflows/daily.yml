@@ -61,13 +61,13 @@ jobs:
         run: for f in work/ep_*.json; do python pipeline/render.py $f ${f%.json}.mp4; done
       - uses: actions/upload-artifact@v4
         with: {name: parts, path: work/, retention-days: 7}
-      - name: Schedule on YouTube
+      - name: Upload to YouTube (private until its slot)
         if: ${{ !inputs.dry_run }}
         env: {YT_CLIENT_ID: "${{ secrets.KAT_YT_CLIENT_ID }}", YT_CLIENT_SECRET: "${{ secrets.KAT_YT_CLIENT_SECRET }}", YT_REFRESH_TOKEN: "${{ secrets.KAT_YT_REFRESH_TOKEN }}"}
         run: for f in work/ep_*.json; do python pipeline/publish.py youtube $f ${f%.json}.mp4 $DATE; done
-      - name: Post to Instagram at each slot, then save the story
+      - name: At each slot, make the YouTube video public and post the Reel, then save the story
         if: ${{ !inputs.dry_run }}
-        env: {BUFFER_API_KEY: "${{ secrets.BUFFER_API_KEY }}"}
+        env: {BUFFER_API_KEY: "${{ secrets.BUFFER_API_KEY }}", YT_CLIENT_ID: "${{ secrets.KAT_YT_CLIENT_ID }}", YT_CLIENT_SECRET: "${{ secrets.KAT_YT_CLIENT_SECRET }}", YT_REFRESH_TOKEN: "${{ secrets.KAT_YT_REFRESH_TOKEN }}"}
         run: |
           git config user.name "series-bot"; git config user.email "actions@users.noreply.github.com"
           for f in work/ep_444.json work/ep_555.json; do
