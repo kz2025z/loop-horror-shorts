@@ -72,7 +72,7 @@ jobs:
           git config user.name "series-bot"; git config user.email "actions@users.noreply.github.com"
           for f in work/ep_444.json work/ep_555.json; do
             [ -f $f ] || continue
-            python pipeline/publish.py instagram $f ${f%.json}.mp4 $DATE || echo "::warning::Instagram failed for $f"
+            python pipeline/publish.py instagram $f ${f%.json}.mp4 $DATE || { echo "::warning::Instagram failed for $f"; python pipeline/publish.py golive $f; }
             python pipeline/publish.py record $f $DATE
             git add series/state.json assets/lib && git commit -qm "Part $(jq .part $f) is live"
             for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

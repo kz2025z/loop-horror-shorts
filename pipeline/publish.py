@@ -189,5 +189,7 @@ if __name__ == "__main__":
         youtube(ep, sys.argv[3], sys.argv[4]); json.dump(ep, open(sys.argv[2], "w"), indent=1, ensure_ascii=False)
     elif cmd == "instagram":
         instagram(ep, sys.argv[3], sys.argv[4])
+    elif cmd == "golive":
+        youtube_public(ep)
     elif cmd == "record":
         record(ep, sys.argv[3])
