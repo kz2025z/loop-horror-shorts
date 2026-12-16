@@ -1,8 +1,12 @@
 name: Daily parts (4:44 + 5:55 IST)
 
 on:
+  # GitHub can delay or skip a scheduled run, most often at the start of an hour (it skipped 07:00 UTC on 16 Dec).
+  # So: an earlier time off the hour, plus two backups. A backup makes only the slots not already posted today.
   schedule:
-    - cron: "0 7 * * *"   # 12:30 IST: write, render, schedule; posts at 16:44 and 17:55 IST
+    - cron: "17 6 * * *"   # 11:47 IST
+    - cron: "47 6 * * *"   # 12:17 IST backup
+    - cron: "23 7 * * *"   # 12:53 IST backup
   workflow_dispatch:
     inputs:
       slots:
@@ -17,11 +21,43 @@ concurrency: {group: daily-parts, cancel-in-progress: false}
 permissions: {contents: write}
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {slots: "${{ steps.p.outputs.slots }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ github.event_name == 'schedule' && 'main' || github.ref }}"}   # newest main, so a backup sees what's live
+      - id: p
+        run: |
+          DATE=$(TZ=Asia/Kolkata date +%F)
+          WANT="${{ inputs.slots || '444,555' }}"
+          DONE=$(jq -r --arg d "$DATE" '[.episodes[] | select(.date == $d) | .slot] | join(",")' series/state.json)
+          LEFT=$(for s in $(echo "$WANT" | tr , ' '); do case ",$DONE," in *",$s,"*) ;; *) echo $s;; esac; done | paste -sd, -)
+          [ "${{ github.event_name }}" = schedule ] || LEFT="$WANT"   # a manual run makes what you ask for
+          echo "Today $DATE: already live [$DONE], to make [$LEFT]"
+          echo "slots=$LEFT" >> $GITHUB_OUTPUT
+
   parts:
+    needs: plan
+    if: ${{ needs.plan.outputs.slots != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.event_name == 'schedule' && 'main' || github.ref }}"}
+      - name: Check the secrets are set in this repo
+        env:
+          A: "${{ secrets.ANTHROPIC_API_KEY }}"
+          B: "${{ secrets.BUFFER_API_KEY }}"
+          C: "${{ secrets.KAT_YT_CLIENT_ID }}"
+          D: "${{ secrets.KAT_YT_CLIENT_SECRET }}"
+          E: "${{ secrets.KAT_YT_REFRESH_TOKEN }}"
+        run: |
+          miss=""
+          [ -n "$A" ] || miss="$miss ANTHROPIC_API_KEY"; [ -n "$B" ] || miss="$miss BUFFER_API_KEY"
+          [ -n "$C" ] || miss="$miss KAT_YT_CLIENT_ID"; [ -n "$D" ] || miss="$miss KAT_YT_CLIENT_SECRET"
+          [ -n "$E" ] || miss="$miss KAT_YT_REFRESH_TOKEN"
+          [ -z "$miss" ] || { echo "::error::Add these in Settings > Secrets and variables > Actions:$miss"; exit 1; }
       - uses: actions/setup-python@v5
         with: {python-version: "3.11", cache: pip}
       - name: Install
@@ -40,16 +76,15 @@ jobs:
           mkdir -p models; base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
           [ -f models/kokoro-v1.0.onnx ] || curl -sL -o models/kokoro-v1.0.onnx $base/kokoro-v1.0.onnx
           [ -f models/voices-v1.0.bin ] || curl -sL -o models/voices-v1.0.bin $base/voices-v1.0.bin
-      - name: Check YouTube channel
-        if: ${{ !inputs.dry_run }}
-        env: {YT_CLIENT_ID: "${{ secrets.KAT_YT_CLIENT_ID }}", YT_CLIENT_SECRET: "${{ secrets.KAT_YT_CLIENT_SECRET }}", YT_REFRESH_TOKEN: "${{ secrets.KAT_YT_REFRESH_TOKEN }}"}
-        run: python pipeline/publish.py whoami
+      - name: Check the YouTube and Buffer sign-ins (posts nothing, runs in a dry run too)
+        env: {BUFFER_API_KEY: "${{ secrets.BUFFER_API_KEY }}", YT_CLIENT_ID: "${{ secrets.KAT_YT_CLIENT_ID }}", YT_CLIENT_SECRET: "${{ secrets.KAT_YT_CLIENT_SECRET }}", YT_REFRESH_TOKEN: "${{ secrets.KAT_YT_REFRESH_TOKEN }}"}
+        run: python pipeline/publish.py check
       - name: Write the parts
         env: {ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}"}
         run: |
           mkdir -p work; cp series/state.json work/state.json.orig
           DATE=$(TZ=Asia/Kolkata date +%F); echo "DATE=$DATE" >> $GITHUB_ENV
-          for s in $(echo "${{ inputs.slots || '444,555' }}" | tr , ' '); do
+          for s in $(echo "${{ needs.plan.outputs.slots }}" | tr , ' '); do
             python pipeline/write.py $s work/ep_$s.json
             python pipeline/publish.py record work/ep_$s.json $DATE   # so the next part continues from this one
           done

@@ -4,6 +4,7 @@
   python pipeline/publish.py instagram EP.json VIDEO.mp4 DATE   upload to Buffer now, share as a Reel at the slot time
   python pipeline/publish.py record EP.json DATE                add the part to series/state.json
   python pipeline/publish.py whoami                             show which YouTube channel the token posts to
+  python pipeline/publish.py check                              check the YouTube and Buffer sign-ins (posts nothing)
 
 Environment: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN, BUFFER_API_KEY.
 """
@@ -123,7 +124,7 @@ def gql(q, v=None):
     raise RuntimeError("Buffer kept rate-limiting")
 
 
-def instagram(ep, video, date):
+def buffer_ig():
     oid = gql("query { account { organizations { id } } }")["account"]["organizations"][0]["id"]
     chs = gql("query($i: ChannelsInput!) { channels(input: $i) { id name displayName service } }",
               {"i": {"organizationId": oid}})["channels"]
@@ -132,6 +133,21 @@ def instagram(ep, video, date):
          and "keptawake" in ((c.get("name") or "") + (c.get("displayName") or "")).lower().replace(" ", "")), None)
     if not ig:
         sys.exit("No Kept Awake Tales Instagram channel in Buffer")
+    return oid, ig
+
+
+def check():
+    """Read-only: fail early if a sign-in is missing or points at the wrong account, before any rendering."""
+    title = channel_title()
+    if "kept awake" not in title.lower():
+        sys.exit(f"The YouTube token posts to '{title}', not the horror channel.")
+    print("YouTube channel:", title)
+    buffer_ig()
+    print("Buffer: Kept Awake Tales Instagram channel found")
+
+
+def instagram(ep, video, date):
+    oid, ig = buffer_ig()
     size = os.path.getsize(video)
     meta = ",".join(f"{k} {base64.b64encode(v.encode()).decode()}" for k, v in
                     (("filename", os.path.basename(video)), ("organizationId", oid)))
@@ -184,6 +200,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "whoami":
         print(channel_title()); sys.exit()
+    if cmd == "check":
+        check(); sys.exit()
     ep = json.load(open(sys.argv[2]))
     if cmd == "youtube":
         youtube(ep, sys.argv[3], sys.argv[4]); json.dump(ep, open(sys.argv[2], "w"), indent=1, ensure_ascii=False)
