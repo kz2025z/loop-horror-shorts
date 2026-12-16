@@ -34,6 +34,8 @@ jobs:
           DONE=$(jq -r --arg d "$DATE" '[.episodes[] | select(.date == $d) | .slot] | join(",")' series/state.json)
           LEFT=$(for s in $(echo "$WANT" | tr , ' '); do case ",$DONE," in *",$s,"*) ;; *) echo $s;; esac; done | paste -sd, -)
           [ "${{ github.event_name }}" = schedule ] || LEFT="$WANT"   # a manual run makes what you ask for
+          if [ "${{ github.event_name }}" = schedule ] && grep -qx "$DATE" series/skip_dates.txt 2>/dev/null; then
+            echo "$DATE is in series/skip_dates.txt (posted from elsewhere), so this run makes nothing"; LEFT=""; fi
           echo "Today $DATE: already live [$DONE], to make [$LEFT]"
           echo "slots=$LEFT" >> $GITHUB_OUTPUT
 
