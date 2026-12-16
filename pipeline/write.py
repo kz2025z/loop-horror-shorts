@@ -70,7 +70,7 @@ def prompt(slot, state):
 def call(system, user):
     import anthropic
     c = anthropic.Anthropic()
-    with c.messages.stream(model=MODEL, max_tokens=8000, system=system,
+    with c.messages.stream(model=MODEL, max_tokens=16000, system=system,
                            messages=[{"role": "user", "content": user}]) as st:
         msg = st.get_final_message()
     return next(b.text for b in msg.content if b.type == "text")   # skip thinking blocks
