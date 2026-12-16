@@ -72,7 +72,8 @@ def call(system, user):
     c = anthropic.Anthropic()
     with c.messages.stream(model=MODEL, max_tokens=8000, system=system,
                            messages=[{"role": "user", "content": user}]) as st:
-        return st.get_final_message().content[0].text
+        msg = st.get_final_message()
+    return next(b.text for b in msg.content if b.type == "text")   # skip thinking blocks
 
 
 def parse(text):
