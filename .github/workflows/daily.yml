@@ -61,7 +61,7 @@ jobs:
           [ -n "$E" ] || miss="$miss KAT_YT_REFRESH_TOKEN"
           [ -z "$miss" ] || { echo "::error::Add these in Settings > Secrets and variables > Actions:$miss"; exit 1; }
       - uses: actions/setup-python@v5
-        with: {python-version: "3.11", cache: pip}
+        with: {python-version: "3.11"}   # no pip cache: the repo has no requirements file, and the cache step fails without one
       - name: Install
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg libcairo2 fontconfig >/dev/null
