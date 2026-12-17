@@ -1,18 +1,36 @@
 {
-  "series": "4:44",
-  "next_part": 3,
-  "episodes": [
-    {
-      "part": 1,
-      "youtube": "https://youtube.com/shorts/vwgZ1LNqG8Q",
-      "summary": "She gets home at exactly 4:44 and walks the 4th floor. Eight doors, one exit. Walking through the exit puts her back at the start. Room 404 now says 444 and its door is open. Back at the start, a woman stands by the EXIT; the lights die one by one. She runs down the stairs. She never looked back, but the hallway camera did. End question: how many changes did you count?",
-      "cliffhanger": "The hallway camera watched her run."
-    },
-    {
-      "part": 2,
-      "youtube": "https://youtube.com/shorts/rzrIxhmvwHI",
-      "summary": "The three changes were the frozen clock, the open door, and her. She can't sleep; at 4:44 her phone gets a message from 'Room 444': 'you left the door open.' She never opened it. The hallway camera shows an empty 4th floor, then turns by itself toward her own door. Three knocks. Peephole: nobody. New message: 'wrong door... I'm already inside.' She is standing over the narrator's bed. Jump scare: her face. End question: where was she hiding?",
-      "cliffhanger": "'Wrong door. I'm already inside.' She was in the bedroom."
-    }
-  ]
+ "series": "4:44",
+ "next_part": 5,
+ "episodes": [
+  {
+   "part": 1,
+   "youtube": "https://youtube.com/shorts/vwgZ1LNqG8Q",
+   "summary": "She gets home at exactly 4:44 and walks the 4th floor. Eight doors, one exit. Walking through the exit puts her back at the start. Room 404 now says 444 and its door is open. Back at the start, a woman stands by the EXIT; the lights die one by one. She runs down the stairs. She never looked back, but the hallway camera did. End question: how many changes did you count?",
+   "cliffhanger": "The hallway camera watched her run."
+  },
+  {
+   "part": 2,
+   "youtube": "https://youtube.com/shorts/rzrIxhmvwHI",
+   "summary": "The three changes were the frozen clock, the open door, and her. She can't sleep; at 4:44 her phone gets a message from 'Room 444': 'you left the door open.' She never opened it. The hallway camera shows an empty 4th floor, then turns by itself toward her own door. Three knocks. Peephole: nobody. New message: 'wrong door... I'm already inside.' She is standing over the narrator's bed. Jump scare: her face. End question: where was she hiding?",
+   "cliffhanger": "'Wrong door. I'm already inside.' She was in the bedroom."
+  },
+  {
+   "part": 3,
+   "date": "2026-12-17",
+   "slot": "444",
+   "title": "Her Minute Is Over",
+   "youtube": "https://youtube.com/shorts/Li2TXLhB8Iw",
+   "summary": "The narrator lay frozen at 4:44 while the woman stood over her bed, and Room 444 texted her to not look up and count to sixty. During the count the lights dimmed and something breathed on her neck. At 4:45 the woman was gone, which shows she only gets one minute at a time. The chain on her front door was found off, though she always locks it. Through the peephole, the green EXIT sign now hangs directly across from her own door instead of at the end of the hall. Room 444 texted that the exit is closer and said 'see you at 5:55'. When she looked again, the woman's face filled the peephole.",
+   "cliffhanger": "'See you at 5:55.' Her face was at the peephole."
+  },
+  {
+   "part": 4,
+   "date": "2026-12-17",
+   "slot": "555",
+   "title": "The Number on My Door",
+   "youtube": "https://youtube.com/shorts/t0YsbNQDR_w",
+   "summary": "At 5:55 she waits behind her door after the woman's face appeared at the peephole. Room 444 texts her not to look, only to listen, and she hears scratching and sees the shadow of two feet under her front door. Rather than use the peephole, she checks the hallway camera and sees that her own door now reads 444. The hallway is empty on camera, yet the feet remain under her door. Room 444 texts 'i'm not outside. i'm home.' and the woman's face fills the screen.",
+   "cliffhanger": "'I'm not outside. I'm home.' The hall was empty, but the feet were still under her door."
+  }
+ ]
 }

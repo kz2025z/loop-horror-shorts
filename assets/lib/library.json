@@ -126,5 +126,13 @@
    0.5
   ],
   "desc": "her bedroom at night: she sleeps while a figure in her own red hoodie stands over her"
+ },
+ "peep_exit": {
+  "file": "assets/lib/peep_exit.jpg",
+  "focus": [
+   0.5,
+   0.45
+  ],
+  "desc": "peephole view of the hallway with the green EXIT sign now right outside her own door"
  }
 }
