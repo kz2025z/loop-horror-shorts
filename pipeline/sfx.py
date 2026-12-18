@@ -183,3 +183,67 @@ def build(T, lights_fn):
         m.add(knock() * 0.25, 64.6 + k, 0.5); m.add(hpf(R.standard_normal(600), 2000) * env(600, 0.0005, 0.004), 64.6 + k, 0.5)
     m.add(whoosh(0.8), 71.4, 0.4)
     return m.a
+
+
+# ---------- score: music and stings that move with the story ----------
+def _osc(f, t, kind="saw"):
+    ph = 2 * np.pi * np.cumsum(np.broadcast_to(f, t.shape)) / SR
+    return np.sin(ph) if kind == "sin" else (2 / np.pi) * np.arcsin(np.sin(ph)) if kind == "tri" else \
+        sum(np.sin(k * ph) / k for k in range(1, 9)) * 0.6
+
+
+def score_bed(T, tension, seed=4):
+    """A dark minor pad under the whole story, with a slow low piano note every few seconds.
+
+    tension(t) goes 0..1; it opens the filter and brings the pad and the notes up toward the scare."""
+    n = int(T * SR); t = np.arange(n) / SR; ten = tension(t)
+    rng = np.random.default_rng(seed)
+    # D minor with an added flat 2 (E flat): an uneasy chord that never resolves
+    chord = [73.42, 87.31, 110.0, 155.56, 220.0]
+    pad = np.zeros(n)
+    for i, f in enumerate(chord):
+        drift = 1 + 0.004 * np.sin(2 * np.pi * (0.05 + 0.013 * i) * t + i)
+        pad += (_osc(f * drift, t) + _osc(f * drift * 1.006, t)) * (0.9 if i < 2 else 0.55)
+    # the filter opens with tension: blend a dark, a mid and a bright version of the pad
+    dark, mid, bright = lpf(pad, 320), lpf(pad, 900), lpf(pad, 2000)
+    w = np.clip(ten * 2, 0, 1); w2 = np.clip(ten * 2 - 1, 0, 1)
+    out = dark * (1 - w) + mid * w * (1 - w2) + bright * w2
+    out *= (0.35 + 0.65 * ten) * np.minimum(1, t / 2.5)            # fade in, swell with tension
+    # sparse low piano: one note about every 3-4 s, a minor-second rub now and then
+    notes = [146.83, 138.59, 146.83, 155.56, 110.0, 116.54]
+    at = 1.5
+    while at < T - 1:
+        f = notes[rng.integers(len(notes))]; m = int(min(4.0, T - at) * SR); x = np.arange(m) / SR
+        tone = sum(np.sin(2 * np.pi * f * k * x) * (0.5 ** k) for k in range(1, 5)) * np.exp(-x / 1.6) * np.minimum(1, x / 0.004)
+        i = int(at * SR); out[i:i + m] += tone[:n - i] * 0.6
+        at += 3.0 + rng.random() * 1.2
+    return space(out / (np.abs(out).max() + 1e-9), 2.5, 0.45)
+
+
+def riser(dur=2.6):
+    """Noise and a bending tone that climb into the scare."""
+    n = int(dur * SR); t = np.arange(n) / SR; r = t / dur
+    tone = np.sin(2 * np.pi * np.cumsum(180 + 900 * r ** 2) / SR) + 0.5 * np.sin(2 * np.pi * np.cumsum(184 + 930 * r ** 2) / SR)
+    noise = hpf(R.standard_normal(n), 1500) * r ** 2
+    return (tone * 0.35 + noise * 0.5) * r ** 1.5
+
+
+def hit(dur=1.8):
+    """A short story-beat sting: a reversed swell into a low thud and a metallic ring."""
+    n = int(dur * SR); t = np.arange(n) / SR
+    thud = np.sin(2 * np.pi * (55 * np.exp(-t * 3)) * t) * env(n, 0.002, 0.35)
+    ring = sum(np.sin(2 * np.pi * f * t) for f in (523, 739, 1108)) * env(n, 0.002, 0.6) * 0.12
+    return thud + ring
+
+
+def swell(dur=0.7):
+    """Reversed air that leads into a hit."""
+    s = space(lpf(R.standard_normal(int(dur * SR)), 3000) * env(int(dur * SR), 0.001, dur * 0.4), 1.0, 0.6)
+    return s[::-1] * 0.5
+
+
+def wind(T):
+    """Hallway air: slow gusts of filtered noise."""
+    n = int(T * SR); t = np.arange(n) / SR
+    g = 0.5 + 0.5 * np.sin(2 * np.pi * 0.07 * t) * np.sin(2 * np.pi * 0.031 * t + 1)
+    return bp(R.standard_normal(n), 250, 900) * g

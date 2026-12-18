@@ -524,11 +524,57 @@ class Episode:
             X.heartbeat(hb, scare_t, 70, 130, m, 0.5)
         for k in range(int(self.T - self.END - 1)):
             m.add(X.knock() * 0.25, self.END + 0.7 + k, 0.5)
+        # ---- score: a pad that tightens toward the scare, stings on the story's key beats, a riser and a drop
+        ten = lambda x: np.interp(x, [0, scare_t * 0.4, scare_t - 0.4, scare_t + 0.2, scare_t + 3, self.END, self.T],
+                                  [0.12, 0.3, 1.0, 0.6, 0.25, 0.3, 0.5])
+        music = X.score_bed(self.T, ten) * 0.2 + X.wind(self.T) * 0.05
+        last = -9.0
+        for st, en, g in self.ch:                          # a sting under a beat with a red word, not too often
+            red = any(any(c.isdigit() for c in w) or (w.strip(".,?!…'\"").isupper() and len(w.strip(".,?!…'\"")) > 1) for w in g)
+            if red and st - last > 4.0 and abs(st - scare_t) > 2.5 and st < self.END:
+                m.add(X.swell(0.6), st - 0.6, 0.6); m.add(X.hit(), st, 0.55); last = st
+        m.add(X.riser(2.6), scare_t - 2.95, 0.7)          # ends just as the drop begins
+        m.add(X.hit(2.4), scare_t, 0.9)
         nar = np.interp(t, np.arange(len(self.nar)) / self.nsr, self.nar)
-        e = np.convolve(np.abs(nar), np.ones(4800) / 4800, mode="same")
-        out = np.tanh(m.a * 1.1) * 0.75 * (1 - 0.45 * np.clip(e / 0.03, 0, 1)) + 0.95 * nar
+        e = np.clip(np.convolve(np.abs(nar), np.ones(7200) / 7200, mode="same") / 0.03, 0, 1)
+        bed = np.tanh(m.a * 1.1) * 0.75 * (1 - 0.6 * e) + music * (1 - 0.75 * e)
+        # the drop: almost silence for a moment just before the scare, so the hit lands
+        bed *= np.interp(t, [scare_t - 0.4, scare_t - 0.34, scare_t - 0.04, scare_t], [1, 0.08, 0.08, 1])
+        out = bed + 0.95 * nar
         out *= 0.88 / np.abs(out).max()
         sf.write(path, out.astype(np.float32), X.SR)
+
+
+def _measure(wav):
+    r = subprocess.run(["ffmpeg", "-nostats", "-i", wav, "-af", "ebur128=peak=true", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr.split("Summary:")[-1]
+    i, p = re.findall(r"I:\s+(-?[\d.]+) LUFS", r), re.findall(r"Peak:\s+(-?[\d.]+) dBFS", r)
+    return (float(i[0]) if i else None), (float(p[0]) if p else None)
+
+
+def loud(wav, target=-14.5, ceiling=-2.0):
+    """Bring the mix up to the loudness of other Shorts and Reels (about -14 LUFS) without squashing it:
+    one gain for the whole video, and a smooth look-ahead limiter that only turns down the loudest peaks
+    (the scare), so it adds no distortion and leaves room for the AAC encode."""
+    from scipy.signal import resample_poly
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d
+    lufs, _ = _measure(wav)
+    if lufs is None:
+        return
+    x0, sr = sf.read(wav)
+    env = np.abs(resample_poly(x0, 4, 1))[: len(x0) * 4].reshape(-1, 4).max(1)   # peaks between samples too
+    c = 10 ** (ceiling / 20); w = int(sr * 0.006)
+    gain = target - lufs
+    for _ in range(4):
+        k = 10 ** (gain / 20)
+        g = np.minimum(1.0, c / np.maximum(env * k, 1e-9))
+        g = uniform_filter1d(minimum_filter1d(g, 2 * w + 1), 2 * w + 1)            # starts turning down before the peak
+        g = np.minimum(g, uniform_filter1d(minimum_filter1d(g, sr // 10), sr // 20))  # gentle release
+        sf.write(wav, (x0 * k * g).astype(np.float32), sr, subtype="FLOAT")
+        got, _ = _measure(wav)
+        if got is None or abs(got - target) < 0.3:
+            break
+        gain += target - got
 
 
 def main():
@@ -541,6 +587,7 @@ def main():
         return
     wav = out + ".wav"
     E.sound(wav)
+    loud(wav)
     tmp = out + ".part.mp4"
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
                           "-r", str(FPS), "-i", "-", "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "libx264",
