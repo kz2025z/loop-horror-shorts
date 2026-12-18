@@ -67,15 +67,16 @@ jobs:
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg libcairo2 fontconfig >/dev/null
           mkdir -p ~/.local/share/fonts && cp assets/fonts/*.ttf ~/.local/share/fonts/ && fc-cache -f >/dev/null
           pip install -q --extra-index-url https://download.pytorch.org/whl/cpu torch
-          pip install -q anthropic requests numpy scipy soundfile opencv-python-headless cairocffi kokoro-onnx \
+          pip install -q anthropic requests numpy scipy soundfile opencv-python-headless cairocffi 'kokoro-onnx>=0.6.1' \
                          diffusers transformers accelerate safetensors
       - uses: actions/cache@v4
-        with: {path: models, key: kokoro-v1.0}
+        with: {path: models, key: kokoro-v1.0-timed}
       - uses: actions/cache@v4
         with: {path: ~/.cache/huggingface, key: sdxl-turbo-fp16-v1}
       - name: Voice model
         run: |
-          mkdir -p models; base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          # model-files-v1.1 is the same Kokoro v1.0 voice, exported so it also says when each word is spoken
+          mkdir -p models; base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1
           [ -f models/kokoro-v1.0.onnx ] || curl -sL -o models/kokoro-v1.0.onnx $base/kokoro-v1.0.onnx
           [ -f models/voices-v1.0.bin ] || curl -sL -o models/voices-v1.0.bin $base/voices-v1.0.bin
       - name: Check the YouTube and Buffer sign-ins (posts nothing, runs in a dry run too)

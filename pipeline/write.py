@@ -21,7 +21,7 @@ SCHEMA = """Return ONLY one JSON object, no prose, in this shape:
  ],
  "lines": [  // 11-14 story lines. Do NOT include the ending question / next part / subscribe: they are added for you.
    {"say": "what the voice says; numbers and times spelled as spoken, e.g. four forty-four, room four four four",
-    "cap": "the on-screen caption: same words, digits for numbers and times (4:44, Room 444), 1-2 key words in CAPS",
+    "cap": "the on-screen beat, not a transcript: the 2-6 words of this line that hit hardest, taken word for word from say so they land as they are spoken; digits for numbers and times (4:44, Room 444), 1-2 key words in CAPS",
     "img": "a library id or one of your new_images ids",
     "move": "push|pull|drift|shake|tilt|peephole|reveal|scare",
     "light": "steady|flicker|dying|dark",

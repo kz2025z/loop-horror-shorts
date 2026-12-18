@@ -23,6 +23,8 @@ def narrate(lines):
     kd = os.environ.get("KOKORO_DIR", "models")
     k = Kokoro(os.path.join(kd, "kokoro-v1.0.onnx"), os.path.join(kd, "voices-v1.0.bin"))
     SR = 24000
+    if not getattr(k, "has_timings", False):
+        print("::warning::This voice model gives no word timings, so on-screen text is timed by estimate. Use model-files-v1.1.")
 
     def reverb(x, secs, wet):
         n = int(secs * SR); ir = np.random.default_rng(1).normal(0, 1, n) * np.exp(-np.linspace(0, 7, n)); ir[0] = 0
@@ -30,27 +32,68 @@ def narrate(lines):
         xx = np.concatenate([x, np.zeros(n)])
         return (1 - wet) * xx / np.abs(xx).max() + wet * y / np.abs(y).max()
 
-    def say(text):
-        out = []
-        for ph in re.split(r"(?<=[,.!?…])\s+", text.strip()):
-            if not ph:
-                continue
-            a, _ = k.create(ph, voice="af_nicole", speed=0.95, lang="en-us")
-            nz = np.where(np.abs(a) > 0.01)[0]; a = a[max(0, nz[0] - 100):nz[-1] + 300]
-            out += [a, np.zeros(int((0.35 if ph.endswith((".", "?", "!", "…")) else 0.18) * SR), np.float32)]
-        x = np.concatenate(out[:-1])
+    def delivery(ln):
+        """How a line is read: its pace and the pauses inside it, so the voice tells it rather than recites it."""
+        text = ln["say"].strip()
+        sents = [x for x in re.split(r"(?<=[.!?…])\s+", text) if x]
+        n = len(text.split())
+        speed = 0.95
+        if n <= 4:
+            speed = 0.89                                   # a short line is a beat: let it land
+        if ln.get("move") == "scare":
+            speed = 0.85
+        if len(sents) > 1 and n / len(sents) <= 3.5:
+            sentence = 0.55                                # "The chain. The exit sign. My door." one at a time
+        else:
+            sentence = 0.4
+        return speed, sentence, 0.16
+
+    def timed(text, speed, sentence, clause):
+        """Audio for a whole line read in one go, plus when each word is spoken (seconds into that audio)."""
+        words = text.split()
+        if hasattr(k, "create_timed") and getattr(k, "has_timings", False):
+            a, _, tm = k.create_timed(text, voice="af_nicole", speed=speed, lang="en-us",
+                                      sentence_pause=sentence, clause_pause=clause)
+            spans, cur = [], []
+            for p in tm:                                   # phonemes come grouped into words by spaces
+                if p.phoneme == " ":
+                    if cur: spans.append(cur); cur = []
+                elif p.phoneme.strip(".,!?…;:—-\"'“”") and p.end > p.start:
+                    cur.append(p)
+            if cur: spans.append(cur)
+            if len(spans) == len(words):
+                return a, [(w, sp[0].start, sp[-1].end) for w, sp in zip(words, spans)]
+            ends = [(sp[0].start, sp[-1].end) for sp in spans]
+            lo, hi = (ends[0][0], ends[-1][1]) if ends else (0.0, len(a) / SR)
+        else:
+            a, _ = k.create(text, voice="af_nicole", speed=speed, lang="en-us",
+                            sentence_pause=sentence, clause_pause=clause)
+            nz = np.where(np.abs(a) > 0.01)[0]; lo, hi = nz[0] / SR, nz[-1] / SR
+        # No usable timings: share the line out by how many sounds each word has
+        n = [max(1, len(k.tokenizer.phonemize(w.strip(".,!?…"), "en-us").replace(" ", ""))) for w in words]
+        c = np.concatenate([[0], np.cumsum(n)]) / sum(n) * (hi - lo) + lo
+        return a, [(w, c[i], c[i + 1]) for i, w in enumerate(words)]
+
+    def say(ln):
+        # The whole line in one go keeps the voice's rise and fall across its clauses. Reading each
+        # clause on its own made every clause end like a full stop, which is what sounded robotic.
+        a, ws = timed(ln["say"].strip(), *delivery(ln))
+        nz = np.where(np.abs(a) > 0.01)[0]; cut = max(0, nz[0] - 100); x = a[cut:nz[-1] + 300]
+        ws = [(w, s0 - cut / SR, s1 - cut / SR) for w, s0, s1 in ws]
         x = sosfilt(butter(2, 90, "hp", fs=SR, output="sos"), x)
-        return reverb(x, 0.9, 0.16)
+        return reverb(x, 0.9, 0.16), ws
 
     clips, t, cues = [], 0.25, []
     for ln in lines:
         if ln["say"].strip():
-            a = say(ln["say"]); dur = len(a) / SR - 0.6
+            a, ws = say(ln); dur = len(a) / SR - 0.6
             clips.append((t, a)); ln["t0"], ln["t1"] = t, t + dur
-            cues.append(dict(start=t, end=t + dur, text=ln["cap"]))
+            cues.append(dict(start=t, end=t + dur, cap=ln.get("cap", ""),
+                             words=[(w, t + max(0.0, s0), t + s1) for w, s0, s1 in ws]))
         else:
             dur = 0.0; ln["t0"] = ln["t1"] = t
-        t = ln["t1"] + 0.2 + ln.get("pause_after", 0)
+        breath = 0.45 if ln["say"].rstrip().endswith(("?", "…", "...")) else 0.28   # a breath between lines
+        t = ln["t1"] + breath + ln.get("pause_after", 0)
     total = t + 0.8
     track = np.zeros(int((total + 2) * SR))
     for st, a in clips:
@@ -199,18 +242,118 @@ def notif(c, body, a, y=230):
     c.set_source_rgba(0.95, 0.95, 0.95, a); c.set_font_size(38); c.move_to(x0 + 130, y + 128); c.show_text(body[:30])
 
 
+ONES = {w: i for i, w in enumerate(NUM[:10])}
+TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50}
+
+
+def num(word):
+    """'five' -> 5, 'fifty-five' -> 55, 'forty' -> 40; None if the word isn't a number."""
+    w = word.lower().strip(".,!?…;:'\"")
+    if w in NUM:
+        return NUM.index(w)
+    if w in TENS:
+        return TENS[w]
+    a, _, b = w.partition("-")
+    if a in TENS and b in ONES and ONES[b]:
+        return TENS[a] + ONES[b]
+    return None
+
+
+def display(words, cap):
+    """The spoken words as they appear on screen, each with the time it is said.
+
+    The screen shows exactly what the voice says. From the caption it takes only the style: numbers it
+    writes in digits (5:55, 444) and the key words it puts in CAPS."""
+    digits = set(re.findall(r"\d+(?::\d+)?", cap))
+    caps = {w.strip(".,!?…'\"").lower() for w in cap.split()
+            if w.strip(".,!?…'\"").isupper() and len(w.strip(".,!?…'\"")) > 1}
+    out, i = [], 0
+    while i < len(words):
+        w, s0, s1 = words[i]
+        tail = w[len(w.rstrip(".,!?…;:")):]
+        n = [num(x[0]) for x in words[i:i + 6]]
+        took = None
+        # a clock time said as "five fifty-five" -> 5:55
+        if len(n) > 1 and n[0] is not None and 1 <= n[0] <= 12 and n[1] is not None and n[1] >= 10 \
+                and not words[i][0][-1] in ",.!?" and f"{n[0]}:{n[1]:02d}" in digits:
+            took = (f"{n[0]}:{n[1]:02d}", 2)
+        else:                                      # digits said one by one, "four four four" -> 444
+            j = 0
+            while j < len(n) and n[j] is not None and n[j] < 10 and (j == 0 or words[i + j - 1][0][-1] not in ",.!?"):
+                j += 1
+            if j >= 2 and "".join(map(str, n[:j])) in digits:
+                took = ("".join(map(str, n[:j])), j)
+            elif n[0] is not None and str(n[0]) in digits:
+                took = (str(n[0]), 1)
+        if took:
+            last = words[i + took[1] - 1]
+            out.append((took[0] + last[0][len(last[0].rstrip(".,!?…;:")):], s0, last[2])); i += took[1]
+            continue
+        bare = w.strip(".,!?…;:'\"")
+        out.append((w.replace(bare, bare.upper()) if bare.lower() in caps else w, s0, s1)); i += 1
+    return out
+
+
+SMALL = {"a", "an", "the", "i", "my", "me", "it", "is", "it's", "of", "on", "in", "at", "to", "and", "but", "so", "was", "were", "her", "she", "he", "his", "you", "your"}
+
+
+def _key(w):
+    w = w.lower().strip(".,!?…;:'\"“”‘’")
+    return w[:-2] if w.endswith("'s") else w
+
+
 def chunks(cue):
+    """The caption as short story beats, not a transcript. Each beat comes up the moment the voice says it.
+
+    A beat is up to 3 words of the caption, broken at its punctuation. Its words are found in what the voice
+    says (numbers matched as digits, 5:55 = "five fifty-five"), and the beat shows from the first of them."""
+    spoken = display(cue["words"], cue["cap"])            # digits joined the same way the caption writes them
+    keys = [_key(w) for w, _, _ in spoken]
     groups, cur = [], []
-    for w in cue["text"].split():
+    for w in cue["cap"].split():                          # break at the caption's punctuation...
         cur.append(w)
-        if len(cur) == 3 or w[-1] in ".,?!":
+        if w[-1] in ".,?!…":
             groups.append(cur); cur = []
     if cur:
         groups.append(cur)
-    tot = sum(len(" ".join(g)) for g in groups) or 1; t = cue["start"]; out = []
-    for g in groups:
-        d = (cue["end"] - cue["start"]) * len(" ".join(g)) / tot
-        out.append((t, t + d + 0.12, g)); t += d
+    even = []
+    for g in groups:                                      # ...and split a long phrase evenly: 4 -> 2+2, 5 -> 3+2
+        while len(g) > 3:
+            h = (len(g) + 1) // 2 if len(g) <= 6 else 3
+            even.append(g[:h]); g = g[h:]
+        even.append(g)
+    at, beats = 0, []
+    for g in even:
+        ks = [_key(w) for w in g]
+        # find the beat by its first real word ("checked", not "I"), then pull in the small words before it
+        lead = next((i for i, k_ in enumerate(ks) if k_ and k_ not in SMALL), 0)
+        j = next((j for j in range(at, len(keys)) if keys[j] == ks[lead]), None) if ks[lead] else None
+        hit = None
+        if j is not None:
+            first, last = j, j
+            for i in range(lead - 1, -1, -1):             # small words just before it in the voice
+                b = next((b for b in range(first - 1, max(at, first - 3) - 1, -1) if keys[b] == ks[i]), None)
+                if b is not None:
+                    first = b
+            for k_ in ks[lead + 1:]:                       # and the words after it
+                b = next((b for b in range(last + 1, min(len(keys), last + 4)) if keys[b] == k_), None)
+                if b is not None:
+                    last = b
+            hit, at = (spoken[first][1], spoken[last][2]), last + 1
+        beats.append([g, hit])
+    # a beat with none of its words spoken goes halfway between its neighbours
+    for i, bt in enumerate(beats):
+        if bt[1] is None:
+            prev = next((beats[j][1][1] for j in range(i - 1, -1, -1) if beats[j][1]), cue["start"])
+            nxt = next((beats[j][1][0] for j in range(i + 1, len(beats)) if beats[j][1]), cue["end"])
+            m = (prev + nxt) / 2 if nxt > prev else prev
+            bt[1] = (m, m + 0.4)
+    out = []
+    for i, (g, (s0, s1)) in enumerate(beats):
+        st = s0 - 0.04                                            # a hair early reads as in time
+        en = beats[i + 1][1][0] - 0.04 if i + 1 < len(beats) else max(s1 + 0.3, cue["end"])
+        en = min(en, s1 + 0.9)                                    # don't hang on long after the words
+        out.append((st, max(en, st + 0.35), g))
     return out
 
 
@@ -232,6 +375,8 @@ class Episode:
         self.nar, self.nsr, cues, self.T = narrate(self.lines)
         self.END = self.end_lines[0]["t0"] - 0.3
         self.ch = [c for cue in cues for c in chunks(cue) if cue["start"] < self.END]
+        for i in range(len(self.ch) - 1):                     # one group at a time, never two
+            self.ch[i] = (self.ch[i][0], min(self.ch[i][1], self.ch[i + 1][0]), self.ch[i][2])
         self.clock = "04:44" if slot == "444" else "05:55"
         self.date = dt.date.today().isoformat()
         self.shots = []
