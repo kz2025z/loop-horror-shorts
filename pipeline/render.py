@@ -88,7 +88,7 @@ def narrate(lines):
         if ln["say"].strip():
             a, ws = say(ln); dur = len(a) / SR - 0.6
             clips.append((t, a)); ln["t0"], ln["t1"] = t, t + dur
-            cues.append(dict(start=t, end=t + dur, cap=ln.get("cap", ""),
+            cues.append(dict(start=t, end=t + dur, cap=cap_style(ln.get("cap", "")),
                              words=[(w, t + max(0.0, s0), t + s1) for w, s0, s1 in ws]))
         else:
             dur = 0.0; ln["t0"] = ln["t1"] = t
@@ -257,6 +257,28 @@ def num(word):
     if a in TENS and b in ONES and ONES[b]:
         return TENS[a] + ONES[b]
     return None
+
+
+def cap_style(cap):
+    """Make sure every caption has the series look even when the writer forgot it: spoken times and room
+    numbers in digits ('five fifty-six' -> 5:56, 'four four four' -> 444) and one key word in CAPS."""
+    ws, out, i = cap.split(), [], 0
+    while i < len(ws):
+        n = [num(x) for x in ws[i:i + 3]]
+        tail = ws[min(i + 2, len(ws) - 1)][len(ws[min(i + 2, len(ws) - 1)].rstrip(".,!?…;:")):]
+        if len(n) == 3 and all(x is not None and x < 10 for x in n):            # four four four -> 444
+            out.append(f"{n[0]}{n[1]}{n[2]}" + tail); i += 3; continue
+        tail = ws[min(i + 1, len(ws) - 1)][len(ws[min(i + 1, len(ws) - 1)].rstrip(".,!?…;:")):]
+        if len(n) >= 2 and n[0] is not None and n[1] is not None and 0 < n[0] < 13 and 10 <= n[1] < 60:
+            out.append(f"{n[0]}:{n[1]:02d}" + tail); i += 2; continue      # five fifty-six -> 5:56
+        out.append(ws[i]); i += 1
+    cap = " ".join(out)
+    bare = [w.strip(".,!?…;:'\"") for w in cap.split()]
+    if cap and not re.search(r"\d", cap) and not any(w.isupper() and len(w) > 1 for w in bare):
+        j = max(range(len(bare)), key=lambda k: (len(bare[k]), k))
+        if len(bare[j]) > 3:
+            parts = cap.split(); parts[j] = parts[j].upper(); cap = " ".join(parts)
+    return cap
 
 
 def display(words, cap):
