@@ -1,0 +1,124 @@
+{
+ "part": 12,
+ "episode_title": "Count to Sixty",
+ "hook": {
+  "rule": "WHEN THE LIGHT DIES, CLOSE YOUR EYES. COUNT TO 60",
+  "img": "fingers"
+ },
+ "cover": {
+  "img": "fingers",
+  "title": "Close Your Eyes. Count."
+ },
+ "lines": [
+  {
+   "say": "When the light dies, close your eyes. Count to sixty.",
+   "cap": "Count to 60.",
+   "img": "fingers",
+   "move": "push",
+   "light": "flicker",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "The pharmacy sign went black. I shut my eyes.",
+   "cap": "I shut my EYES.",
+   "img": "pharmacy",
+   "move": "pull",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [
+    "clunk",
+    "heartbeat_start"
+   ],
+   "pause_after": 0.0
+  },
+  {
+   "say": "One. Two. Something cold held my hand.",
+   "cap": "Something COLD",
+   "img": "fingers",
+   "move": "reveal",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Thirty. It whispered my count back. One number ahead.",
+   "cap": "ONE number ahead.",
+   "img": "fingers",
+   "move": "drift",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [
+    "whisper"
+   ],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Fifty-nine. Sixty.",
+   "cap": "59. 60.",
+   "img": "pharmacy",
+   "move": "push",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 1.2
+  },
+  {
+   "say": "I opened my eyes. Green light. She was gone.",
+   "cap": "She was GONE.",
+   "img": "pharmacy",
+   "move": "pull",
+   "light": "steady",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.6
+  },
+  {
+   "say": "Room four four four:",
+   "cap": "Room 444",
+   "img": "phone",
+   "move": "push",
+   "light": "steady",
+   "overlay": "phone",
+   "sfx": [],
+   "pause_after": 0.0,
+   "phone": "welcome back"
+  },
+  {
+   "say": "The pharmacy was gone. I was on the fourth floor. Barefoot.",
+   "cap": "BAREFOOT.",
+   "img": "hall",
+   "move": "reveal",
+   "light": "dying",
+   "overlay": "cctv",
+   "sfx": [],
+   "pause_after": 0.0,
+   "cam": "CAM 04 · FLOOR 4",
+   "clock": "04:44"
+  },
+  {
+   "say": "",
+   "cap": "",
+   "img": "face",
+   "move": "scare",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.5
+  }
+ ],
+ "scare_img": "face",
+ "question": {
+  "say": "Peek, or keep counting?",
+  "cap1": "PEEK,",
+  "cap2": "OR KEEP COUNTING?"
+ },
+ "summary": "When the pharmacy sign dies she closes her eyes and counts to sixty, the rule from the night she first got one minute. Something cold holds her hand and whispers her count back one number ahead. At sixty the green light is back and the woman is gone. Room 444 texts 'welcome back', and she finds herself barefoot on the 4th floor at 4:44.",
+ "cliffhanger": "I opened my eyes on the 4th floor. Barefoot.",
+ "youtube_title": "It Counted Along With Me 👁 | 4:44 Loop Horror, Part 12 #shorts",
+ "youtube_hook": "When the light dies, close your eyes and count to sixty. Something counts with her, one number ahead.",
+ "instagram_hook": "Scary story: close your eyes and count to 60 👁 4:44 series, Part 12\nSomething cold held my hand and counted with me. One number ahead.",
+ "new_images": []
+}

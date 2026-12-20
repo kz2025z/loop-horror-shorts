@@ -1,0 +1,133 @@
+{
+ "part": 14,
+ "episode_title": "Say the Real Number",
+ "hook": {
+  "rule": "TO BREAK THE LOOP, SAY THE REAL NUMBER",
+  "img": "cam"
+ },
+ "cover": {
+  "img": "door",
+  "title": "Say the Real Number"
+ },
+ "new_images": [
+  {
+   "id": "white_dress",
+   "prompt": "looking down at her own bare feet and the torn hem of a dirty white dress on a dark green-lit hallway floor",
+   "focus": [
+    0.5,
+    0.6
+   ],
+   "desc": "looking down at bare feet and the hem of a dirty white dress on a dark hallway floor"
+  }
+ ],
+ "lines": [
+  {
+   "say": "To break the loop, say the room's real number.",
+   "cap": "say the REAL number",
+   "img": "cam",
+   "move": "push",
+   "light": "flicker",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Room four four four used to be four oh four. Before her.",
+   "cap": "It used to be FOUR OH FOUR.",
+   "img": "door",
+   "move": "drift",
+   "light": "dying",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Room four four four:",
+   "cap": "Room 444",
+   "img": "phone",
+   "move": "push",
+   "light": "dark",
+   "overlay": "phone",
+   "sfx": [],
+   "pause_after": 0.0,
+   "phone": "say it at 5:55|only once"
+  },
+  {
+   "say": "Five fifty-five. I put my mouth to the door.",
+   "cap": "5:55",
+   "img": "front",
+   "move": "push",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [
+    "heartbeat_start"
+   ],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Four. Oh. Four.",
+   "cap": "Four. Oh. FOUR.",
+   "img": "door",
+   "move": "push",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [
+    "whisper"
+   ],
+   "pause_after": 1.2
+  },
+  {
+   "say": "The brass numbers slid. Four four four became four oh four.",
+   "cap": "444 became FOUR OH FOUR",
+   "img": "door",
+   "move": "reveal",
+   "light": "flicker",
+   "overlay": "none",
+   "sfx": [
+    "clunk"
+   ],
+   "pause_after": 0.0
+  },
+  {
+   "say": "The door opened. My apartment. Empty. Warm.",
+   "cap": "EMPTY. Warm.",
+   "img": "front",
+   "move": "pull",
+   "light": "steady",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.8
+  },
+  {
+   "say": "Then I looked down. I was wearing a dirty white dress.",
+   "cap": "a dirty WHITE dress",
+   "img": "white_dress",
+   "move": "reveal",
+   "light": "dying",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "",
+   "cap": "",
+   "img": "face",
+   "move": "scare",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.5
+  }
+ ],
+ "scare_img": "face",
+ "question": {
+  "say": "Go in, or run?",
+  "cap1": "GO IN,",
+  "cap2": "OR RUN?"
+ },
+ "summary": "Room 444 used to be Room 404, and saying the real number at 5:55 can break the loop. At 5:55 she whispers 'four, oh, four' against the door, the brass numbers slide back to 404, and the door opens on her own empty, warm apartment. Then she looks down and sees she is barefoot in a dirty white dress, the woman's dress.",
+ "cliffhanger": "The loop broke. Then I saw I was wearing her dirty white dress.",
+ "youtube_title": "I Broke the Loop… Then I Looked Down 👗 | 4:44 Loop Horror, Part 14 #shorts",
+ "youtube_hook": "To break the loop, say the room's real number. It works. That's the problem.",
+ "instagram_hook": "Room 444 horror: say the real number to break the loop 🚪 4:44 series, Part 14\nI whispered 404 at 5:55 and my door opened. Then I looked down at what I was wearing."
+}

@@ -1,0 +1,125 @@
+{
+ "part": 13,
+ "episode_title": "Don't Knock on Your Door",
+ "hook": {
+  "rule": "NEVER KNOCK ON YOUR OWN DOOR",
+  "img": "door"
+ },
+ "cover": {
+  "img": "front",
+  "title": "Never Knock on Your Door"
+ },
+ "lines": [
+  {
+   "say": "Never knock on your own door.",
+   "cap": "NEVER knock on your own DOOR",
+   "img": "door",
+   "move": "push",
+   "light": "flicker",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Four forty-four. I'm barefoot outside my apartment.",
+   "cap": "4:44. BAREFOOT.",
+   "img": "hall_girl",
+   "move": "drift",
+   "light": "dying",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Inside, the TV is on. Someone is laughing. My laugh.",
+   "cap": "MY laugh.",
+   "img": "door",
+   "move": "push",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [
+    "heartbeat_start"
+   ],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Room four four four:",
+   "cap": "Room 444",
+   "img": "phone",
+   "move": "push",
+   "light": "dark",
+   "overlay": "phone",
+   "sfx": [],
+   "pause_after": 0.0,
+   "phone": "don't knock|if you knock, you're her"
+  },
+  {
+   "say": "On the camera, every door says four four four. Even mine.",
+   "cap": "EVERY door: 444",
+   "img": "hall",
+   "move": "tilt",
+   "light": "flicker",
+   "overlay": "cctv",
+   "sfx": [],
+   "pause_after": 0.0,
+   "cam": "CAM 04 · 444 444 444 444",
+   "clock": "04:44"
+  },
+  {
+   "say": "I raised my hand. I stopped.",
+   "cap": "I STOPPED.",
+   "img": "front",
+   "move": "pull",
+   "light": "steady",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.8
+  },
+  {
+   "say": "Then someone knocked. From inside. Three times.",
+   "cap": "From INSIDE.",
+   "img": "door",
+   "move": "shake",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [
+    "knock3"
+   ],
+   "pause_after": 1.6
+  },
+  {
+   "say": "And through the door, I heard me: don't answer. She's practicing.",
+   "cap": "She's PRACTICING.",
+   "img": "door",
+   "move": "reveal",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [
+    "whisper"
+   ],
+   "pause_after": 0.0
+  },
+  {
+   "say": "",
+   "cap": "",
+   "img": "face",
+   "move": "scare",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.5
+  }
+ ],
+ "scare_img": "face",
+ "question": {
+  "say": "Knock back, or walk away?",
+  "cap1": "KNOCK BACK,",
+  "cap2": "OR WALK AWAY?"
+ },
+ "summary": "Barefoot outside her own apartment at 4:44, she hears the TV and her own laugh inside. Room 444 warns that if she knocks, she becomes her. On camera every door now reads 444. She stops herself from knocking, then three knocks come from inside, and through the door she hears her own voice say: don't answer, she's practicing. She is now the voice outside the wall from Part 6.",
+ "cliffhanger": "Through my own door I heard me: 'Don't answer. She's practicing.'",
+ "youtube_title": "I Was the Voice Behind the Wall 😨 | 4:44 Loop Horror, Part 13 #shorts",
+ "youtube_hook": "Never knock on your own door. Someone inside has her laugh, and now she is the one outside.",
+ "instagram_hook": "Loop horror twist: never knock on your own door 😨 4:44 series, Part 13\nSomeone inside my apartment laughs like me. Then I heard myself say: don't answer.",
+ "new_images": []
+}

@@ -10,6 +10,7 @@ from scipy.signal import butter, fftconvolve, sosfilt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sfx as X  # noqa: E402
+import slots as S  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H, FPS = 1080, 1920, 30
@@ -200,6 +201,8 @@ class Shot:
         if any(0 < t - kt < 0.18 for kt in self.knocks):
             sh = shake(t, 16)
         bright = light_level(ln["light"], t, lt, d)
+        if getattr(self, "hook", False):
+            bright = max(bright, 1.05)                    # the opening frame has to read at a glance
         if mv == "scare":
             bright = 1.6 if lt < 0.1 else 0.9
         im = grade(view(self.name, z, k, sh, deg), bright, fi)
@@ -220,10 +223,10 @@ def rounded(c, x, y, w, h, r):
     c.arc(x + r, y + h - r, r, math.pi / 2, math.pi); c.arc(x + r, y + r, r, math.pi, 1.5 * math.pi); c.close_path()
 
 
-def hud(c, fi, clock, date):
+def hud(c, fi, clock, date, label="CAM 04 · FLOOR 4"):
     c.select_font_face("DejaVu Sans Mono", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(42)
     c.set_source_rgba(0.95, 0.95, 0.9, 0.85)
-    c.move_to(60, 115); c.show_text("CAM 04 · FLOOR 4")
+    c.move_to(60, 115); c.show_text(label)
     c.move_to(60, H - 80); c.show_text(f"{date}  {clock}")
     if (fi // 15) % 2 == 0:
         c.arc(W - 190, 101, 15, 0, 2 * math.pi); c.set_source_rgb(0.9, 0.1, 0.1); c.fill()
@@ -384,22 +387,25 @@ class Episode:
     def __init__(self, ep):
         self.ep = ep
         part, slot = ep["part"], ep["slot"]
-        nxt_time = ("5:55", "Today. At five fifty-five.", "TODAY") if slot == "444" else ("4:44", "Tomorrow. At four forty-four.", "TOMORROW")
-        n1 = NUM[part + 1] if part + 1 < len(NUM) else str(part + 1)
+        _, spoken, self.next_card = S.next_text(ep)
         q = ep["question"]
-        self.end_lines = [
-            {"say": q["say"], "cap": "", "pause_after": 0.3},
-            {"say": f"Part {n1}. {nxt_time[1]}", "cap": "", "pause_after": 0.2},
-            {"say": "Subscribe... before the lights go out.", "cap": "", "pause_after": 0.6},
-        ]
-        self.next_big, self.next_small = nxt_time[0], f"PART {part + 1} · {nxt_time[2]}"
+        # Only the question is spoken. The next part's time is on the card, which then holds ~2 s on the
+        # scariest frame (the growth plan: short end, one binary question, then loop).
+        self.end_lines = [{"say": q["say"], "cap": "", "pause_after": 1.3}]
+        self.hook = ep.get("hook")                              # the rule, big, from the very first frame
         self.lines = ep["lines"] + self.end_lines
         self.nar, self.nsr, cues, self.T = narrate(self.lines)
         self.END = self.end_lines[0]["t0"] - 0.3
+        if self.hook and cues:                                  # line 1 is shown as the rule card, not as beats
+            self.hook_end = max(2.2, ep["lines"][0]["t1"] + 0.35)
+            cues = [cu for cu in cues if cu["start"] > ep["lines"][0]["t0"] + 0.01]
+        else:
+            self.hook_end = 0.0
         self.ch = [c for cue in cues for c in chunks(cue) if cue["start"] < self.END]
+        self.LOOP = self.T - 0.2                               # the last moment cuts back to the opening frame
         for i in range(len(self.ch) - 1):                     # one group at a time, never two
             self.ch[i] = (self.ch[i][0], min(self.ch[i][1], self.ch[i + 1][0]), self.ch[i][2])
-        self.clock = "04:44" if slot == "444" else "05:55"
+        self.clock = ep.get("clock", "04:44")
         self.date = dt.date.today().isoformat()
         self.shots = []
         story = ep["lines"]
@@ -415,6 +421,8 @@ class Episode:
                 knocks = [ln["t1"] + 0.3]
             ln["_knocks"] = knocks
             self.shots.append(Shot(a, b, ln, ep["scare_img"], knocks))
+        if self.hook and self.shots:
+            self.shots[0].hook = True
 
     def overlay(self, im, t, fi, shot):
         a = np.ascontiguousarray(cv2.cvtColor(im, cv2.COLOR_BGR2BGRA))
@@ -423,7 +431,8 @@ class Episode:
         if shot is not None:
             ln, lt = shot.ln, t - shot.a
             if ln["overlay"] == "cctv":
-                hud(c, fi, f"{self.clock}:{int(lt) + 12 + int(shot.a) % 40:02d}", self.date)
+                hud(c, fi, f"{ln.get('clock', self.clock)}:{int(lt) + 12 + int(shot.a) % 40:02d}", self.date,
+                    ln.get("cam", "CAM 04 · FLOOR 4"))
             if ln["overlay"] == "phone" and ln.get("phone"):
                 msgs = [m.strip() for m in ln["phone"].split("|") if m.strip()][:2]
                 for j, m in enumerate(msgs):
@@ -431,6 +440,8 @@ class Episode:
                     if lt > at:
                         notif(c, m, min(1, (lt - at) / 0.35), y=230 + 220 * j)
         c.select_font_face("Special Elite", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        if self.hook and t < self.hook_end:
+            self.rule_card(c, t, 1.0 - ramp(t, self.hook_end - 0.25, self.hook_end))
         if t < self.END:
             for st, en, g in self.ch:
                 if st <= t < en:
@@ -449,36 +460,70 @@ class Episode:
                     break
         else:
             lt = t - self.END
-            q, e1, e2 = self.ep["question"], self.end_lines[1]["t0"] - self.END, self.end_lines[2]["t0"] - self.END
+            q = self.ep["question"]
 
             def centre(txt, y, size, rgb, al):
                 c.set_font_size(size); te = c.text_extents(txt)
                 if te[2] > W - 100:
                     size *= (W - 100) / te[2]; c.set_font_size(size); te = c.text_extents(txt)
+                for dx, dy, aa in ((0, 0, 0.6), (3, 4, 0.85)):
+                    c.move_to(W / 2 - te[2] / 2 - te[0] + dx, y + dy); c.text_path(txt)
+                    c.set_source_rgba(0, 0, 0, aa * al); c.set_line_width(10); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke()
                 c.move_to(W / 2 - te[2] / 2 - te[0], y); c.set_source_rgba(*rgb, al); c.show_text(txt)
-            fade = 1 - ramp(lt, e2 - 0.4, e2)
-            al = ramp(lt, 0.2, 0.7) * fade
-            centre(q.get("cap1", "").upper(), 760, 92, PALE, al)
-            centre(q.get("cap2", "").upper(), 870, 92, PALE, al)
-            centre("comment below", 960, 54, BLOOD, al)
-            al2 = ramp(lt, e1 - 0.2, e1 + 0.3) * fade
-            centre(self.next_big, 1180, 200, BLOOD, al2)
-            centre(self.next_small, 1270, 54, PALE, al2)
-            al3 = ramp(lt, e2, e2 + 0.4)
-            if al3 > 0:
-                pop = 1 + 0.06 * math.sin(min(1, (lt - e2) / 0.4) * math.pi)
-                bw, bh = 640 * pop, 150 * pop
-                rounded(c, W / 2 - bw / 2, 860 - bh / 2, bw, bh, 26); c.set_source_rgba(0.78, 0.06, 0.05, al3); c.fill()
-                centre("SUBSCRIBE", 860 + 30 * pop, 84 * pop, (1, 1, 1), al3)
-                centre("before the lights go out", 1050, 54, PALE, al3 * (0.85 + 0.15 * math.sin(t * 9)))
+            al = ramp(lt, 0.0, 0.25)
+            centre(q.get("cap1", "").upper(), 720, 104, PALE, al)
+            centre(q.get("cap2", "").upper(), 840, 104, BLOOD, al)
+            al2 = ramp(lt, 0.4, 0.7)
+            centre(self.next_card, 1180, 66, PALE, al2)
+            centre("follow @keptawaketales", 1290, 46, PALE, al2 * 0.75)
         s.flush()
         return cv2.cvtColor(a, cv2.COLOR_BGRA2BGR)
 
+    def rule_card(self, c, t, al):
+        """The opening: series and part number small at the top, the rule big in the middle, on screen from frame one."""
+        c.select_font_face("Special Elite", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        tag = f"4:44 · PART {self.ep['part']}"
+        c.set_font_size(58); te = c.text_extents(tag)
+        rounded(c, W / 2 - te[2] / 2 - 34, 228, te[2] + 68, 96, 18); c.set_source_rgba(0.62, 0.05, 0.04, 0.92 * al); c.fill()
+        c.move_to(W / 2 - te[2] / 2 - te[0], 295); c.set_source_rgba(1, 1, 1, al); c.show_text(tag)
+        words = self.hook["rule"].upper().split()
+        size, rows = 118, []
+        while True:                                            # wrap the rule into lines that fit, largest size first
+            c.set_font_size(size); rows, cur = [], []
+            for w in words:
+                if cur and c.text_extents(" ".join(cur + [w]))[4] > W - 120:
+                    rows.append(cur); cur = []
+                cur.append(w)
+            rows.append(cur)
+            if len(rows) <= 4 or size < 70:
+                break
+            size -= 8
+        lh = size * 1.12
+        y0 = 760 - lh * (len(rows) - 1) / 2
+        c.select_font_face("Special Elite", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL); c.set_font_size(size)
+        jit = 0.92 + 0.08 * math.sin(t * 31)
+        for r, row in enumerate(rows):
+            line = " ".join(row); x = W / 2 - c.text_extents(line)[4] / 2; y = y0 + r * lh
+            for wd in row:
+                hi = any(ch.isdigit() for ch in wd) or wd.strip(".,?!") in ("NEVER", "DON'T", "ONLY")
+                for dx, dy, aa in ((0, 0, 0.65), (4, 5, 0.9)):
+                    c.move_to(x + dx, y + dy); c.text_path(wd)
+                    c.set_source_rgba(0, 0, 0, aa * al); c.set_line_width(14); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke()
+                c.move_to(x, y); c.text_path(wd); c.set_source_rgba(*(BLOOD if hi else PALE), al * jit); c.fill()
+                x += c.text_extents(wd + " ")[4]
+
+
     def frame(self, fi):
         t = fi / FPS
+        if t >= self.LOOP:                                    # cut back to the opening so the Reel loops cleanly
+            return self.frame(0)
         for sh in self.shots:
             if sh.a <= t < sh.b:
                 return self.overlay(sh.draw(t, fi), t, fi, sh)
+        if t >= self.END:                                     # hold on the scariest frame under the question
+            lt = t - self.END
+            im = grade(view(self.ep["scare_img"], 1.12 + 0.03 * lt, 0.5, shake(t, 2)), 0.42 + 0.06 * flick(t, 5), fi)
+            return self.overlay(glitch(im, max(0.0, 0.5 - lt * 2), fi), t, fi, None)
         return self.overlay(np.zeros((H, W, 3), np.uint8), t, fi, None)
 
     # ------------------------------------------------------------ sound
@@ -599,8 +644,44 @@ def loud(wav, target=-14.5, ceiling=-2.0):
         gain += target - got
 
 
+def cover(ep, out):
+    """A poster for the Reel: series name, part number, one object, and the part's 3-5 word title."""
+    cv_ = ep.get("cover", {})
+    name = cv_.get("img") or (ep.get("hook") or {}).get("img") or ep["lines"][0]["img"]
+    im = grade(view(name, 1.12, 0.6), 1.15, 3)
+    a = np.ascontiguousarray(cv2.cvtColor(im, cv2.COLOR_BGR2BGRA))
+    sfc = cairo.ImageSurface.create_for_data(memoryview(a.reshape(-1)), cairo.FORMAT_ARGB32, W, H)
+    c = cairo.Context(sfc)
+    g = cairo.LinearGradient(0, 0, 0, H)
+    for at, al in ((0, 0.75), (0.28, 0.0), (0.62, 0.0), (1, 0.85)):
+        g.add_color_stop_rgba(at, 0, 0, 0, al)
+    c.set_source(g); c.paint()
+    c.select_font_face("Special Elite", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+
+    def centre(txt, y, size, rgb, maxw=W - 110):
+        c.set_font_size(size); te = c.text_extents(txt)
+        if te[2] > maxw:
+            c.set_font_size(size * maxw / te[2]); te = c.text_extents(txt)
+        for dx, dy, aa in ((0, 0, 0.6), (4, 5, 0.9)):
+            c.move_to(W / 2 - te[2] / 2 - te[0] + dx, y + dy); c.text_path(txt)
+            c.set_source_rgba(0, 0, 0, aa); c.set_line_width(12); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke()
+        c.move_to(W / 2 - te[2] / 2 - te[0], y); c.set_source_rgb(*rgb); c.show_text(txt)
+    centre("KEPT AWAKE TALES", 150, 50, PALE)
+    centre("4:44", 400, 260, BLOOD)
+    centre(f"PART {ep['part']}", 520, 92, PALE)
+    words = (cv_.get("title") or ep["episode_title"]).upper().split()
+    rows = [words] if len(words) <= 2 else [words[:(len(words) + 1) // 2], words[(len(words) + 1) // 2:]]
+    for i, r in enumerate(rows):
+        centre(" ".join(r), 1500 + i * 135, 122, PALE if i == 0 else BLOOD)
+    sfc.flush()
+    cv2.imwrite(out, cv2.cvtColor(a, cv2.COLOR_BGRA2BGR), [cv2.IMWRITE_JPEG_QUALITY, 92])
+    print("cover", out)
+
+
 def main():
     ep = json.load(open(sys.argv[1])); out = sys.argv[2]
+    if len(sys.argv) > 3 and sys.argv[3] == "cover":
+        return cover(ep, out)
     E = Episode(ep)
     print(f"Part {ep['part']}: {E.T:.1f} s, end card at {E.END:.1f} s")
     if len(sys.argv) > 3 and sys.argv[3] == "stills":

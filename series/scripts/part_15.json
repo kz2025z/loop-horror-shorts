@@ -1,0 +1,115 @@
+{
+ "part": 15,
+ "episode_title": "Someone Has to Stay",
+ "hook": {
+  "rule": "NEVER WALK THE 4TH FLOOR AT 4:44",
+  "img": "exit_ghost"
+ },
+ "cover": {
+  "img": "exit_ghost",
+  "title": "Someone Has to Stay"
+ },
+ "lines": [
+  {
+   "say": "Never walk the fourth floor at four forty-four.",
+   "cap": "NEVER walk the 4th floor at 4:44",
+   "img": "exit_ghost",
+   "move": "push",
+   "light": "flicker",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "My hair is long now. It covers my face. My feet are bare.",
+   "cap": "It covers my FACE.",
+   "img": "white_dress",
+   "move": "drift",
+   "light": "dying",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Room four four four:",
+   "cap": "Room 444",
+   "img": "phone",
+   "move": "push",
+   "light": "dark",
+   "overlay": "phone",
+   "sfx": [],
+   "pause_after": 0.0,
+   "phone": "now you know|someone has to stay"
+  },
+  {
+   "say": "The elevator opened. A girl in a red hoodie stepped out.",
+   "cap": "a RED hoodie",
+   "img": "elevator",
+   "move": "push",
+   "light": "flicker",
+   "overlay": "none",
+   "sfx": [
+    "elevator_ding",
+    "heartbeat_start"
+   ],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Eight doors. One exit. She doesn't know the rule.",
+   "cap": "She doesn't KNOW.",
+   "img": "hall_girl",
+   "move": "drift",
+   "light": "dying",
+   "overlay": "cctv",
+   "sfx": [],
+   "pause_after": 0.0,
+   "cam": "CAM 04 · FLOOR 4",
+   "clock": "04:44"
+  },
+  {
+   "say": "I tried to warn her. Only one sentence comes out of me now.",
+   "cap": "ONE sentence",
+   "img": "exit_ghost",
+   "move": "reveal",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.6
+  },
+  {
+   "say": "Let me in.",
+   "cap": "Let me IN.",
+   "img": "front",
+   "move": "push",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [
+    "knock3"
+   ],
+   "pause_after": 1.6
+  },
+  {
+   "say": "",
+   "cap": "",
+   "img": "face",
+   "move": "scare",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.5
+  }
+ ],
+ "scare_img": "face",
+ "question": {
+  "say": "Open the door, or run?",
+  "cap1": "OPEN THE DOOR,",
+  "cap2": "OR RUN?"
+ },
+ "summary": "Season 1 finale. The narrator has become the woman: long hair over her face, bare feet, the white dress. Room 444 texts that someone always has to stay. At 4:44 a new girl in a red hoodie steps out of the elevator onto the 4th floor, not knowing the rule. The narrator tries to warn her, but the only words that come out are 'Let me in.'",
+ "cliffhanger": "A new girl walks the 4th floor at 4:44. All I can say is 'Let me in.'",
+ "season_end": true,
+ "youtube_title": "Now I'm the One Knocking 🚪 | 4:44 Loop Horror, Part 15 (Finale) #shorts",
+ "youtube_hook": "The only rule: never walk the 4th floor at 4:44. Season 1 finale of the 4:44 loop horror series.",
+ "instagram_hook": "4:44 horror series finale: never walk the 4th floor at 4:44 🚪 Part 15\nA new girl in a red hoodie just stepped off the elevator. I tried to warn her.",
+ "new_images": []
+}

@@ -13,9 +13,11 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import slots as S  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IST = ZoneInfo("Asia/Kolkata")
-SLOTS = {"444": (16, 44), "555": (17, 55)}
 YT_API = "https://www.googleapis.com/youtube/v3"
 YT_UP = "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status"
 BUF = "https://api.buffer.com"
@@ -23,17 +25,21 @@ BUF_UP = "https://uploads.buffer.com/uploads"
 TAGS = ["horror story", "scary story", "ghost story", "4:44", "444", "room 444", "liminal space", "liminal horror",
         "analog horror", "exit 8", "backrooms", "cctv horror", "haunted apartment", "scary text message", "horror shorts",
         "scary shorts", "creepy shorts", "horror series"]
-HASHTAGS = "#horror #horrorstory #scarystories #ghoststory #liminalspace #analoghorror #creepy #horrorreels #exit8 #paranormal"
+HASHTAGS = "#horrorstory #scarystories #ghoststory #liminalspace #analoghorror"   # Instagram allows 5 at most
 
 
 def slot_time(ep, date):
-    h, m = SLOTS[ep["slot"]]
-    d = dt.date.fromisoformat(date)
-    return dt.datetime(d.year, d.month, d.day, h, m, tzinfo=IST)
+    return S.at(ep["slot"], date)
 
 
 def next_line(ep):
-    return ("Part {n} drops today at 5:55" if ep["slot"] == "444" else "Part {n} drops tomorrow at 4:44").format(n=ep["part"] + 1)
+    return S.next_text(ep)[0]   # "Part 8 tonight, 9:44 PM IST", the same as the end card
+
+
+def caption(ep):
+    """Instagram caption: a keyword-rich first line, the comment question, the next part, 5 hashtags."""
+    return (f"{ep['instagram_hook']}\n\n👁 {ep['question']['say']}\n"
+            f"{next_line(ep)}. Follow so you don't miss it.\n\n{HASHTAGS}")
 
 
 # ------------------------------------------------------------------ YouTube
@@ -71,7 +77,7 @@ def youtube(ep, video, date):
     sib = os.path.join(os.path.dirname(os.path.abspath(video)), "ep_444.json")
     if ep["slot"] == "555" and os.path.exists(sib):
         prev = json.load(open(sib)).get("youtube", prev)
-    desc = (f"{ep['youtube_hook']}\n\n👁 {ep['question']['say']}\n🔔 {next_line(ep)}. Subscribe before the lights go out.\n\n"
+    desc = (f"{ep['youtube_hook']}\n\n👁 {ep['question']['say']}\n🔔 {next_line(ep)}. Subscribe so you don't miss it.\n\n"
             + (f"Previous part: {prev}\n" if prev else "") + (f"Start from Part 1: {first}\n" if first else "")
             + "\nAn Exit 8–style loop horror series: a liminal hallway, CCTV footage, and a room that should stay closed."
             "\n\n#horrorstory #liminalspace #analoghorror #scarystories #shorts")
@@ -167,7 +173,7 @@ def instagram(ep, video, date):
         if st == "failed":
             sys.exit("Buffer could not process the video")
         time.sleep(5)
-    caption = (f"{ep['instagram_hook']}\n{next_line(ep)}. Follow before the lights go out.\n\n{HASHTAGS}")
+    text = caption(ep)
     when = slot_time(ep, date)
     wait = (when - dt.datetime.now(dt.timezone.utc)).total_seconds() - 30
     if wait > 0:
@@ -176,7 +182,7 @@ def instagram(ep, video, date):
         youtube_public(ep)
     res = gql("""mutation($input: CreatePostInput!) { createPost(input: $input) {
                  ... on PostActionSuccess { post { id } } ... on MutationError { message } } }""",
-              {"input": {"channelId": ig, "text": caption, "schedulingType": "automatic", "mode": "shareNow",
+              {"input": {"channelId": ig, "text": text, "schedulingType": "automatic", "mode": "shareNow",
                          "assets": [{"video": {"id": asset}}],
                          "metadata": {"instagram": {"type": "reel", "shouldShareToFeed": True}}}})["createPost"]
     if res.get("message"):
@@ -191,6 +197,8 @@ def record(ep, date):
         return
     state["episodes"].append({"part": ep["part"], "date": date, "slot": ep["slot"], "title": ep["episode_title"],
                               "youtube": ep.get("youtube", ""), "summary": ep["summary"], "cliffhanger": ep["cliffhanger"]})
+    if ep.get("season_end"):
+        state["episodes"][-1]["season_end"] = True        # the daily job stops here until the next season is set up
     state["next_part"] = ep["part"] + 1
     json.dump(state, open(path, "w"), indent=1, ensure_ascii=False)
     print("recorded part", ep["part"])
@@ -202,6 +210,8 @@ if __name__ == "__main__":
         print(channel_title()); sys.exit()
     if cmd == "check":
         check(); sys.exit()
+    if cmd == "caption":
+        print(caption(json.load(open(sys.argv[2])))); sys.exit()
     ep = json.load(open(sys.argv[2]))
     if cmd == "youtube":
         youtube(ep, sys.argv[3], sys.argv[4]); json.dump(ep, open(sys.argv[2], "w"), indent=1, ensure_ascii=False)

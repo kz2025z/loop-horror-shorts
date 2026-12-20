@@ -1,0 +1,128 @@
+{
+ "part": 7,
+ "episode_title": "Never Answer Your Own Voice",
+ "hook": {
+  "rule": "NEVER ANSWER YOUR OWN VOICE",
+  "img": "fingers"
+ },
+ "cover": {
+  "img": "phone",
+  "title": "Never Answer Your Own Voice"
+ },
+ "lines": [
+  {
+   "say": "Never answer your own voice.",
+   "cap": "NEVER answer your own VOICE",
+   "img": "fingers",
+   "move": "push",
+   "light": "flicker",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Four forty-four. Behind my wall, someone's crying. In my voice.",
+   "cap": "Crying. In MY voice.",
+   "img": "front",
+   "move": "drift",
+   "light": "dying",
+   "overlay": "none",
+   "sfx": [
+    "heartbeat_start"
+   ],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Let me in. It's cold out here.",
+   "cap": "Let me IN.",
+   "img": "door",
+   "move": "reveal",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [
+    "knock3"
+   ],
+   "pause_after": 1.2
+  },
+  {
+   "say": "Room four four four:",
+   "cap": "Room 444",
+   "img": "phone",
+   "move": "push",
+   "light": "dark",
+   "overlay": "phone",
+   "sfx": [],
+   "pause_after": 0.0,
+   "phone": "don't answer her|she's learning you"
+  },
+  {
+   "say": "Then it said what only I know. You sleep with the hall light on.",
+   "cap": "the hall light ON",
+   "img": "inside",
+   "move": "reveal",
+   "light": "dying",
+   "overlay": "none",
+   "sfx": [
+    "whisper"
+   ],
+   "pause_after": 0.0
+  },
+  {
+   "say": "On camera: eight doors. Then nine.",
+   "cap": "Eight. Then NINE.",
+   "img": "hall",
+   "move": "tilt",
+   "light": "flicker",
+   "overlay": "cctv",
+   "sfx": [],
+   "pause_after": 0.0,
+   "cam": "CAM 04 · FLOOR 4 · DOORS 9",
+   "clock": "04:44"
+  },
+  {
+   "say": "I stayed silent. The crying stopped.",
+   "cap": "The crying STOPPED.",
+   "img": "front",
+   "move": "pull",
+   "light": "steady",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.8
+  },
+  {
+   "say": "Then my phone rang. Caller ID: me.",
+   "cap": "Caller ID: ME.",
+   "img": "phone",
+   "move": "shake",
+   "light": "dark",
+   "overlay": "phone",
+   "sfx": [
+    "phone_buzz"
+   ],
+   "pause_after": 0.0,
+   "phone": "incoming call|ME"
+  },
+  {
+   "say": "",
+   "cap": "",
+   "img": "face",
+   "move": "scare",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.5
+  }
+ ],
+ "scare_img": "face",
+ "question": {
+  "say": "Answer it, or let it ring?",
+  "cap1": "ANSWER IT,",
+  "cap2": "OR LET IT RING?"
+ },
+ "summary": "At 4:44 the narrator hears her own voice crying behind her wall, begging to be let in. Room 444 texts that she must not answer because 'she's learning you'. The voice says something only she knows, that she sleeps with the hall light on. On the camera the hallway briefly shows nine doors. She stays silent and the crying stops, then her phone rings and the caller ID is her own number.",
+ "cliffhanger": "My phone rang. The caller ID was me.",
+ "youtube_title": "My Own Number Called Me 📞 | 4:44 Loop Horror, Part 7 #shorts",
+ "youtube_hook": "New rule: never answer your own voice. Something behind her wall is crying in her voice, and it knows her secrets.",
+ "instagram_hook": "Scary story: never answer your own voice 📞 4:44 horror series, Part 7\nSomething behind my wall is crying in my voice. Then my own number calls me.",
+ "new_images": []
+}

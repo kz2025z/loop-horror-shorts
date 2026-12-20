@@ -1,0 +1,124 @@
+{
+ "part": 9,
+ "episode_title": "Don't Turn Around",
+ "hook": {
+  "rule": "IF IT SAYS YOUR NAME, DON'T TURN AROUND",
+  "img": "hall"
+ },
+ "cover": {
+  "img": "hall_girl",
+  "title": "Don't Turn Around"
+ },
+ "lines": [
+  {
+   "say": "If it says your name, don't turn around.",
+   "cap": "DON'T turn around",
+   "img": "hall",
+   "move": "push",
+   "light": "flicker",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Room four four four:",
+   "cap": "Room 444",
+   "img": "phone",
+   "move": "push",
+   "light": "dark",
+   "overlay": "phone",
+   "sfx": [],
+   "pause_after": 0.0,
+   "phone": "that's not your mom|get out. now."
+  },
+  {
+   "say": "My front door was back. I opened it.",
+   "cap": "My door was BACK.",
+   "img": "front",
+   "move": "push",
+   "light": "dying",
+   "overlay": "none",
+   "sfx": [
+    "door_creak"
+   ],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Eight doors. One green exit. Four forty-four again.",
+   "cap": "8 doors. 1 EXIT.",
+   "img": "hall_girl",
+   "move": "drift",
+   "light": "flicker",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Behind me, Mom said my name. Softer. Closer.",
+   "cap": "Softer. CLOSER.",
+   "img": "hall",
+   "move": "push",
+   "light": "dying",
+   "overlay": "none",
+   "sfx": [
+    "footsteps",
+    "heartbeat_start"
+   ],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Every door number ended in four. Even mine.",
+   "cap": "Even MINE.",
+   "img": "door",
+   "move": "reveal",
+   "light": "flicker",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "I didn't turn around. I ran for the stairs.",
+   "cap": "I didn't TURN.",
+   "img": "stairs",
+   "move": "shake",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [
+    "running"
+   ],
+   "pause_after": 0.0
+  },
+  {
+   "say": "One floor down, the door opened... onto my bedroom.",
+   "cap": "onto my BEDROOM",
+   "img": "inside",
+   "move": "reveal",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.4
+  },
+  {
+   "say": "",
+   "cap": "",
+   "img": "face",
+   "move": "scare",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.5
+  }
+ ],
+ "scare_img": "face",
+ "question": {
+  "say": "Turn around, or keep running?",
+  "cap1": "TURN AROUND,",
+  "cap2": "OR KEEP RUNNING?"
+ },
+ "summary": "Room 444 texts that the voice is not her mother and tells her to get out. Her front door is back, and she steps into the looping 4th floor at 4:44: eight doors, one green exit. Her mother's voice follows her, softer and closer, and every door number now ends in four, even hers. She never turns around and runs for the stairs, but the stairwell door one floor down opens straight into her own bedroom.",
+ "cliffhanger": "I ran down the stairs. The door opened onto my bedroom.",
+ "youtube_title": "The Stairs Led Back to My Bedroom 🚪 | 4:44 Loop Horror, Part 9 #shorts",
+ "youtube_hook": "If it says your name, don't turn around. The 4th floor is looping again, and every way out leads home.",
+ "instagram_hook": "Liminal hallway horror: don't turn around 🚪 4:44 series, Part 9\nMy mom's voice followed me down the 4th floor hallway. Every way out led back to my bedroom.",
+ "new_images": []
+}

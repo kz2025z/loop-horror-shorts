@@ -1,0 +1,127 @@
+{
+ "part": 10,
+ "episode_title": "The Stairs Work at 5:55",
+ "hook": {
+  "rule": "THE STAIRS ONLY WORK AT 5:55",
+  "img": "cctv"
+ },
+ "cover": {
+  "img": "stairs",
+  "title": "Stairs Only Work at 5:55"
+ },
+ "new_images": [
+  {
+   "id": "lobby",
+   "prompt": "empty apartment building lobby at night, glass front doors, orange streetlight outside, wet tiled floor, mailboxes",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "desc": "empty apartment lobby at night, glass front doors with a streetlight outside"
+  }
+ ],
+ "lines": [
+  {
+   "say": "The stairs only work at five fifty-five.",
+   "cap": "only work at 5:55",
+   "img": "cctv",
+   "move": "push",
+   "light": "flicker",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Every exit opened into my bedroom. Four forty-four. For an hour.",
+   "cap": "4:44. For an HOUR.",
+   "img": "inside",
+   "move": "drift",
+   "light": "dying",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Room four four four:",
+   "cap": "Room 444",
+   "img": "phone",
+   "move": "push",
+   "light": "dark",
+   "overlay": "phone",
+   "sfx": [],
+   "pause_after": 0.0,
+   "phone": "wait for 5:55|she can't follow then"
+  },
+  {
+   "say": "The camera clock jumped. Five fifty-five.",
+   "cap": "5:55",
+   "img": "cctv",
+   "move": "tilt",
+   "light": "flicker",
+   "overlay": "cctv",
+   "sfx": [
+    "static",
+    "heartbeat_start"
+   ],
+   "pause_after": 0.0,
+   "cam": "CAM 02 · STAIRS",
+   "clock": "05:55"
+  },
+  {
+   "say": "I ran down. Six floors. Seven. This building has five.",
+   "cap": "This building has FIVE.",
+   "img": "stairs",
+   "move": "shake",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [
+    "running"
+   ],
+   "pause_after": 0.0
+  },
+  {
+   "say": "Then the lobby. A streetlight. I was out.",
+   "cap": "I was OUT.",
+   "img": "lobby",
+   "move": "pull",
+   "light": "steady",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 1.0
+  },
+  {
+   "say": "My phone buzzed. A photo of me, in the lobby. Taken from behind.",
+   "cap": "Taken from BEHIND.",
+   "img": "phone",
+   "move": "push",
+   "light": "dark",
+   "overlay": "phone",
+   "sfx": [
+    "phone_buzz"
+   ],
+   "pause_after": 0.0,
+   "phone": "look behind you"
+  },
+  {
+   "say": "",
+   "cap": "",
+   "img": "face",
+   "move": "scare",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.5
+  }
+ ],
+ "scare_img": "face",
+ "question": {
+  "say": "Look back, or keep walking?",
+  "cap1": "LOOK BACK,",
+  "cap2": "OR KEEP WALKING?"
+ },
+ "summary": "Every exit from the 4th floor leads into her bedroom, and her phone is stuck on 4:44 for an hour. Room 444 tells her to wait for 5:55 because 'she' can't follow then. At 5:55 she runs down the stairs and counts seven floors in a five-floor building, then reaches the lobby and gets outside for the first time. A text arrives with a photo of her in the lobby, taken from behind.",
+ "cliffhanger": "I got out. Then a photo of me arrived, taken from behind.",
+ "youtube_title": "I Finally Got Out… Then This Photo Arrived 📸 | 4:44 Loop Horror, Part 10 #shorts",
+ "youtube_hook": "The stairs only work at 5:55. She finally escapes the building, and someone is already behind her.",
+ "instagram_hook": "Haunted apartment escape: the stairs only work at 5:55 📸 4:44 series, Part 10\nI counted 7 floors in a 5-floor building. Then someone sent me a photo of me, from behind."
+}
