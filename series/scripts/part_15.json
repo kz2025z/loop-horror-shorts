@@ -9,6 +9,12 @@
   "img": "exit_ghost",
   "title": "Someone Has to Stay"
  },
+ "story_loop": {
+  "stakes": "A new girl in a red hoodie steps onto the 4th floor at 4:44 and doesn't know the rule",
+  "question": "Can she warn the new girl in time?",
+  "head_fake": "She opens her mouth to warn her, and viewers expect a warning or a rescue",
+  "payoff": "All that comes out is 'Let me in': the first words of the series were hers all along"
+ },
  "lines": [
   {
    "say": "Never walk the fourth floor at four forty-four.",
@@ -21,7 +27,7 @@
    "pause_after": 0.0
   },
   {
-   "say": "My hair is long now. It covers my face. My feet are bare.",
+   "say": "My hair covers my face now. My feet are bare.",
    "cap": "It covers my FACE.",
    "img": "white_dress",
    "move": "drift",
@@ -39,10 +45,10 @@
    "overlay": "phone",
    "sfx": [],
    "pause_after": 0.0,
-   "phone": "now you know|someone has to stay"
+   "phone": "someone has to stay|now you know why"
   },
   {
-   "say": "The elevator opened. A girl in a red hoodie stepped out.",
+   "say": "The elevator opened. A girl in a red hoodie.",
    "cap": "a RED hoodie",
    "img": "elevator",
    "move": "push",
@@ -67,10 +73,10 @@
    "clock": "04:44"
   },
   {
-   "say": "I tried to warn her. Only one sentence comes out of me now.",
-   "cap": "ONE sentence",
+   "say": "I had to warn her. I opened my mouth.",
+   "cap": "I had to WARN her.",
    "img": "exit_ghost",
-   "move": "reveal",
+   "move": "push",
    "light": "dark",
    "overlay": "none",
    "sfx": [],
@@ -86,7 +92,17 @@
    "sfx": [
     "knock3"
    ],
-   "pause_after": 1.6
+   "pause_after": 1.4
+  },
+  {
+   "say": "The first words I ever heard here. They were mine.",
+   "cap": "They were MINE.",
+   "img": "door",
+   "move": "reveal",
+   "light": "dying",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
   },
   {
    "say": "",
@@ -105,8 +121,8 @@
   "cap1": "OPEN THE DOOR,",
   "cap2": "OR RUN?"
  },
- "summary": "Season 1 finale. The narrator has become the woman: long hair over her face, bare feet, the white dress. Room 444 texts that someone always has to stay. At 4:44 a new girl in a red hoodie steps out of the elevator onto the 4th floor, not knowing the rule. The narrator tries to warn her, but the only words that come out are 'Let me in.'",
- "cliffhanger": "A new girl walks the 4th floor at 4:44. All I can say is 'Let me in.'",
+ "summary": "Season 1 finale. The narrator has become the woman: hair over her face, bare feet, the white dress. Room 444 texts that someone has to stay. At 4:44 a new girl in a red hoodie steps out of the elevator onto the 4th floor, not knowing the rule. The narrator tries to warn her, but the only words that come out are 'Let me in', the first words she ever heard on this floor.",
+ "cliffhanger": "A new girl walks the 4th floor at 4:44. All I can say is 'Let me in.' They were always my words.",
  "season_end": true,
  "youtube_title": "Now I'm the One Knocking 🚪 | 4:44 Loop Horror, Part 15 (Finale) #shorts",
  "youtube_hook": "The only rule: never walk the 4th floor at 4:44. Season 1 finale of the 4:44 loop horror series.",

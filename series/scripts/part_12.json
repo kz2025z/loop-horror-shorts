@@ -9,6 +9,12 @@
   "img": "fingers",
   "title": "Close Your Eyes. Count."
  },
+ "story_loop": {
+  "stakes": "If she opens her eyes before sixty she stays in the dark with it",
+  "question": "Will the light come back?",
+  "head_fake": "At fifty-eight it says 'sixty, open' and viewers expect her to be tricked; she keeps counting herself",
+  "payoff": "At her own sixty the green light is back and the hand is gone"
+ },
  "lines": [
   {
    "say": "When the light dies, close your eyes. Count to sixty.",
@@ -34,7 +40,18 @@
    "pause_after": 0.0
   },
   {
-   "say": "One. Two. Something cold held my hand.",
+   "say": "Room four four four:",
+   "cap": "Room 444",
+   "img": "phone",
+   "move": "push",
+   "light": "dark",
+   "overlay": "phone",
+   "sfx": [],
+   "pause_after": 0.0,
+   "phone": "open early and you stay|count it yourself"
+  },
+  {
+   "say": "One. Two. Something cold took my hand.",
    "cap": "Something COLD",
    "img": "fingers",
    "move": "reveal",
@@ -44,7 +61,7 @@
    "pause_after": 0.0
   },
   {
-   "say": "Thirty. It whispered my count back. One number ahead.",
+   "say": "It counted with me. One number ahead.",
    "cap": "ONE number ahead.",
    "img": "fingers",
    "move": "drift",
@@ -56,18 +73,28 @@
    "pause_after": 0.0
   },
   {
-   "say": "Fifty-nine. Sixty.",
+   "say": "Fifty-eight. It said: sixty. Open.",
+   "cap": "SIXTY. Open.",
+   "img": "fingers",
+   "move": "push",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.9
+  },
+  {
+   "say": "I didn't. Fifty-nine. Sixty.",
    "cap": "59. 60.",
    "img": "pharmacy",
    "move": "push",
    "light": "dark",
    "overlay": "none",
    "sfx": [],
-   "pause_after": 1.2
+   "pause_after": 0.4
   },
   {
-   "say": "I opened my eyes. Green light. She was gone.",
-   "cap": "She was GONE.",
+   "say": "Green light. The hand was gone.",
+   "cap": "The hand was GONE.",
    "img": "pharmacy",
    "move": "pull",
    "light": "steady",
@@ -76,18 +103,7 @@
    "pause_after": 0.6
   },
   {
-   "say": "Room four four four:",
-   "cap": "Room 444",
-   "img": "phone",
-   "move": "push",
-   "light": "steady",
-   "overlay": "phone",
-   "sfx": [],
-   "pause_after": 0.0,
-   "phone": "welcome back"
-  },
-  {
-   "say": "The pharmacy was gone. I was on the fourth floor. Barefoot.",
+   "say": "Then I felt carpet. Fourth floor. Barefoot.",
    "cap": "BAREFOOT.",
    "img": "hall",
    "move": "reveal",
@@ -115,10 +131,10 @@
   "cap1": "PEEK,",
   "cap2": "OR KEEP COUNTING?"
  },
- "summary": "When the pharmacy sign dies she closes her eyes and counts to sixty, the rule from the night she first got one minute. Something cold holds her hand and whispers her count back one number ahead. At sixty the green light is back and the woman is gone. Room 444 texts 'welcome back', and she finds herself barefoot on the 4th floor at 4:44.",
+ "summary": "When the pharmacy sign dies she closes her eyes and counts to sixty. Room 444 warns that if she opens early she stays. Something cold holds her hand and counts one number ahead; at fifty-eight it says 'sixty, open', but she keeps counting herself. At her own sixty the green light is back and the hand is gone. Then she feels carpet: she is barefoot on the 4th floor at 4:44.",
  "cliffhanger": "I opened my eyes on the 4th floor. Barefoot.",
- "youtube_title": "It Counted Along With Me 👁 | 4:44 Loop Horror, Part 12 #shorts",
+ "youtube_title": "It Said Sixty Too Early 👁 | 4:44 Loop Horror, Part 12 #shorts",
  "youtube_hook": "When the light dies, close your eyes and count to sixty. Something counts with her, one number ahead.",
- "instagram_hook": "Scary story: close your eyes and count to 60 👁 4:44 series, Part 12\nSomething cold held my hand and counted with me. One number ahead.",
+ "instagram_hook": "Scary story: close your eyes and count to 60 👁 4:44 series, Part 12\nSomething cold held my hand and counted with me. At 58 it said: sixty, open.",
  "new_images": []
 }

@@ -9,6 +9,12 @@
   "img": "phone",
   "title": "Never Answer Your Own Voice"
  },
+ "story_loop": {
+  "stakes": "One word and the voice becomes her; she has to stay silent until 4:45",
+  "question": "How does it have her voice?",
+  "head_fake": "The knocking moves to her front door and the handle turns, so it seems about to break in; nothing comes in, the crying is coming from her own phone",
+  "payoff": "44 new voice memos of her, asleep: that is how it learned her voice; at 4:45 the crying stops"
+ },
  "lines": [
   {
    "say": "Never answer your own voice.",
@@ -21,7 +27,7 @@
    "pause_after": 0.0
   },
   {
-   "say": "Four forty-four. Behind my wall, someone's crying. In my voice.",
+   "say": "Someone's crying behind my wall. In my voice.",
    "cap": "Crying. In MY voice.",
    "img": "front",
    "move": "drift",
@@ -33,18 +39,6 @@
    "pause_after": 0.0
   },
   {
-   "say": "Let me in. It's cold out here.",
-   "cap": "Let me IN.",
-   "img": "door",
-   "move": "reveal",
-   "light": "dark",
-   "overlay": "none",
-   "sfx": [
-    "knock3"
-   ],
-   "pause_after": 1.2
-  },
-  {
    "say": "Room four four four:",
    "cap": "Room 444",
    "img": "phone",
@@ -53,14 +47,14 @@
    "overlay": "phone",
    "sfx": [],
    "pause_after": 0.0,
-   "phone": "don't answer her|she's learning you"
+   "phone": "one word and she's you|stay quiet till 4:45"
   },
   {
-   "say": "Then it said what only I know. You sleep with the hall light on.",
+   "say": "Let me in. You sleep with the hall light on.",
    "cap": "the hall light ON",
    "img": "inside",
    "move": "reveal",
-   "light": "dying",
+   "light": "dark",
    "overlay": "none",
    "sfx": [
     "whisper"
@@ -68,26 +62,49 @@
    "pause_after": 0.0
   },
   {
-   "say": "On camera: eight doors. Then nine.",
-   "cap": "Eight. Then NINE.",
-   "img": "hall",
-   "move": "tilt",
-   "light": "flicker",
-   "overlay": "cctv",
-   "sfx": [],
-   "pause_after": 0.0,
-   "cam": "CAM 04 · FLOOR 4 · DOORS 9",
-   "clock": "04:44"
+   "say": "The knocking moved to my door. The handle turned.",
+   "cap": "The handle TURNED.",
+   "img": "door",
+   "move": "shake",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [
+    "knock3"
+   ],
+   "pause_after": 0.5
   },
   {
-   "say": "I stayed silent. The crying stopped.",
-   "cap": "The crying STOPPED.",
-   "img": "front",
-   "move": "pull",
-   "light": "steady",
+   "say": "Nothing came in. The crying was in my phone.",
+   "cap": "It was in my PHONE.",
+   "img": "phone",
+   "move": "reveal",
+   "light": "dying",
    "overlay": "none",
    "sfx": [],
-   "pause_after": 0.8
+   "pause_after": 0.0
+  },
+  {
+   "say": "Forty-four voice memos. All of me. Asleep.",
+   "cap": "44 memos. Me. ASLEEP.",
+   "img": "phone",
+   "move": "push",
+   "light": "dark",
+   "overlay": "phone",
+   "sfx": [],
+   "pause_after": 0.0,
+   "phone": "Voice Memos|44 new recordings"
+  },
+  {
+   "say": "Four forty-five. Silence. I made it.",
+   "cap": "I made it.",
+   "img": "hall",
+   "move": "pull",
+   "light": "steady",
+   "overlay": "cctv",
+   "sfx": [],
+   "pause_after": 0.3,
+   "cam": "CAM 04 · FLOOR 4 · DOORS 9",
+   "clock": "04:45"
   },
   {
    "say": "Then my phone rang. Caller ID: me.",
@@ -119,10 +136,10 @@
   "cap1": "ANSWER IT,",
   "cap2": "OR LET IT RING?"
  },
- "summary": "At 4:44 the narrator hears her own voice crying behind her wall, begging to be let in. Room 444 texts that she must not answer because 'she's learning you'. The voice says something only she knows, that she sleeps with the hall light on. On the camera the hallway briefly shows nine doors. She stays silent and the crying stops, then her phone rings and the caller ID is her own number.",
- "cliffhanger": "My phone rang. The caller ID was me.",
- "youtube_title": "My Own Number Called Me 📞 | 4:44 Loop Horror, Part 7 #shorts",
- "youtube_hook": "New rule: never answer your own voice. Something behind her wall is crying in her voice, and it knows her secrets.",
- "instagram_hook": "Scary story: never answer your own voice 📞 4:44 horror series, Part 7\nSomething behind my wall is crying in my voice. Then my own number calls me.",
+ "summary": "At 4:44 the narrator hears her own voice crying behind her wall. Room 444 texts that one word from her and 'she' becomes her, so she must stay silent until 4:45. The voice knows she sleeps with the hall light on. The knocking moves to her front door and the handle turns, but nothing comes in: the crying is coming from her phone, which holds 44 new voice memos of her asleep. At 4:45 it stops. On camera the hallway shows nine doors. Then her phone rings and the caller ID is her own number.",
+ "cliffhanger": "I made it to 4:45. Then my phone rang. The caller ID was me.",
+ "youtube_title": "44 Voice Memos of Me, Asleep 📱 | 4:44 Loop Horror, Part 7 #shorts",
+ "youtube_hook": "New rule: never answer your own voice. Something is crying in her voice, and now she knows how it learned it.",
+ "instagram_hook": "Scary story: never answer your own voice 📱 4:44 horror series, Part 7\nSomething was crying in my voice. Then I found 44 voice memos of me, asleep.",
  "new_images": []
 }

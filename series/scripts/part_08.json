@@ -9,6 +9,12 @@
   "img": "door",
   "title": "Don't Say Your Name"
  },
+ "story_loop": {
+  "stakes": "If it gets her name it gets her door; every guess scratches a letter into Room 444",
+  "question": "What is being written on Room 444's door?",
+  "head_fake": "It looks like the letters are spelling her name and the danger is her slipping; she never says it, the call drops, and the letters keep going anyway",
+  "payoff": "The letters spell MOM: it didn't need her name, it went through her mother"
+ },
  "lines": [
   {
    "say": "If she calls from your number, never say your name.",
@@ -21,7 +27,7 @@
    "pause_after": 0.0
   },
   {
-   "say": "The call picked up by itself. On the line: my own breathing.",
+   "say": "It picked up by itself. My breathing.",
    "cap": "my own BREATHING",
    "img": "phone",
    "move": "drift",
@@ -29,19 +35,6 @@
    "overlay": "none",
    "sfx": [
     "breath"
-   ],
-   "pause_after": 0.0
-  },
-  {
-   "say": "Then my voice whispered: who is this?",
-   "cap": "Who is THIS?",
-   "img": "bed",
-   "move": "push",
-   "light": "dying",
-   "overlay": "none",
-   "sfx": [
-    "whisper",
-    "heartbeat_start"
    ],
    "pause_after": 0.0
   },
@@ -54,47 +47,70 @@
    "overlay": "phone",
    "sfx": [],
    "pause_after": 0.0,
-   "phone": "don't say it|name first. door next."
+   "phone": "if she gets your name|she gets your door"
   },
   {
-   "say": "It started guessing. Wrong name. Wrong name.",
-   "cap": "WRONG name.",
-   "img": "front",
-   "move": "shake",
-   "light": "flicker",
+   "say": "My voice asked: who is this?",
+   "cap": "Who is THIS?",
+   "img": "bed",
+   "move": "push",
+   "light": "dying",
    "overlay": "none",
    "sfx": [
-    "knock1"
+    "whisper",
+    "heartbeat_start"
    ],
    "pause_after": 0.0
   },
   {
-   "say": "On the camera, letters were forming on Room four four four.",
-   "cap": "letters FORMING",
+   "say": "On camera, letters scratched into Room four four four.",
+   "cap": "letters SCRATCHING",
    "img": "door",
    "move": "reveal",
    "light": "dying",
    "overlay": "cctv",
    "sfx": [],
    "pause_after": 0.0,
-   "cam": "CAM 04 · ROOM 444 · K_",
+   "cam": "CAM 04 · ROOM 444 · M_",
    "clock": "04:44"
   },
   {
-   "say": "I bit my tongue. The call dropped. The letters faded.",
+   "say": "I bit my tongue. The call dropped.",
    "cap": "The call DROPPED.",
    "img": "bed",
    "move": "pull",
    "light": "steady",
    "overlay": "none",
    "sfx": [],
-   "pause_after": 1.0
+   "pause_after": 0.8
   },
   {
-   "say": "Then, from my bedroom, my mother called my name. She lives across town.",
-   "cap": "She lives ACROSS TOWN.",
+   "say": "The letters kept going. M. O. M.",
+   "cap": "M. O. M.",
+   "img": "door",
+   "move": "reveal",
+   "light": "flicker",
+   "overlay": "none",
+   "sfx": [
+    "clunk"
+   ],
+   "pause_after": 0.6
+  },
+  {
+   "say": "It didn't need my name. Then Mom called it. From my bedroom.",
+   "cap": "From my BEDROOM.",
    "img": "inside",
    "move": "reveal",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.0
+  },
+  {
+   "say": "She lives across town.",
+   "cap": "She lives ACROSS TOWN.",
+   "img": "inside",
+   "move": "push",
    "light": "dark",
    "overlay": "none",
    "sfx": [],
@@ -117,10 +133,10 @@
   "cap1": "GO TO HER,",
   "cap2": "OR HIDE?"
  },
- "summary": "The call from her own number picks up by itself, and her own voice asks who is calling. Room 444 warns her not to say her name: it takes the name first, then the door. The voice guesses wrong names while letters start forming on Room 444's door on camera. She stays silent, the call drops and the letters fade. Then her mother's voice calls her name from her bedroom, though her mother lives across town.",
- "cliffhanger": "My mother called my name from my bedroom. She lives across town.",
- "youtube_title": "It Tried to Guess My Name 😶 | 4:44 Loop Horror, Part 8 #shorts",
- "youtube_hook": "If she calls from your number, never say your name. Room 444 is spelling something on its door.",
- "instagram_hook": "Creepy phone call horror: never say your name 😶 4:44 series, Part 8\nMy own number called me. Then my mom called my name from my bedroom. She lives across town.",
+ "summary": "The call from her own number picks up by itself and her own voice asks who is calling. Room 444 warns that if 'she' gets her name she gets her door. On camera, letters scratch into Room 444's door. She stays silent and the call drops, but the letters keep going and spell MOM. It didn't need her name: her mother's voice calls her name from her bedroom, though her mother lives across town.",
+ "cliffhanger": "The door spelled MOM. Then my mother called my name from my bedroom. She lives across town.",
+ "youtube_title": "The Door Spelled MOM 😶 | 4:44 Loop Horror, Part 8 #shorts",
+ "youtube_hook": "If she calls from your number, never say your name. She stayed silent. It found another way.",
+ "instagram_hook": "Creepy phone call horror: never say your name 😶 4:44 series, Part 8\nI never said my name. The letters on Room 444 spelled MOM instead.",
  "new_images": []
 }

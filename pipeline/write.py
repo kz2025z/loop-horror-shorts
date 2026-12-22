@@ -51,6 +51,7 @@ Rules for shots:
 - "peephole" only for looking through a door viewer. "tilt" = the camera turning by itself. "reveal" = slow push that ends close on something wrong.
 - Line 1 says this part's rule and its danger (it is shown huge on screen from the first frame). No recap, no backstory.
 - Escalate in 3 beats, give one small payoff, then the cliffhanger and the scare. One rule, one scare, one decision.
+- Inside those beats run the story loop: stakes (someone to root for, something at risk, a clock), an open question set up in the first 10 seconds, a head fake (lead viewers to expect A or B, then give C), and a payoff that answers the open question before the cliffhanger.
 - Use "scare" for exactly one line in the last third. The jump scare image appears there with a loud hit, so that line can be very short or "say": "".
 - An empty "say" with pause_after 1.5-2.6 makes a silent visual beat.
 - Use overlay "cctv" for camera footage, "phone" when a message arrives (the ping sound is automatic).

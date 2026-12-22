@@ -20,6 +20,12 @@
    "desc": "empty apartment lobby at night, glass front doors with a streetlight outside"
   }
  ],
+ "story_loop": {
+  "stakes": "Every exit leads back to her bedroom and she gets one chance, at 5:55, before 'she' can follow",
+  "question": "Can she ever get out of the building?",
+  "head_fake": "She counts seven floors in a five-floor building and braces for her bedroom again; the door opens onto the street",
+  "payoff": "She is outside for the first time since Part 1"
+ },
  "lines": [
   {
    "say": "The stairs only work at five fifty-five.",
@@ -32,8 +38,8 @@
    "pause_after": 0.0
   },
   {
-   "say": "Every exit opened into my bedroom. Four forty-four. For an hour.",
-   "cap": "4:44. For an HOUR.",
+   "say": "Every exit led to my bedroom. Stuck at four forty-four.",
+   "cap": "Every exit: my BEDROOM",
    "img": "inside",
    "move": "drift",
    "light": "dying",
@@ -68,7 +74,7 @@
    "clock": "05:55"
   },
   {
-   "say": "I ran down. Six floors. Seven. This building has five.",
+   "say": "I ran. Six floors down. Seven. This building has five.",
    "cap": "This building has FIVE.",
    "img": "stairs",
    "move": "shake",
@@ -80,17 +86,27 @@
    "pause_after": 0.0
   },
   {
-   "say": "Then the lobby. A streetlight. I was out.",
+   "say": "A door. I braced for my bedroom.",
+   "cap": "I braced.",
+   "img": "door",
+   "move": "push",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.8
+  },
+  {
+   "say": "Streetlight. Cold air. I was out.",
    "cap": "I was OUT.",
    "img": "lobby",
    "move": "pull",
    "light": "steady",
    "overlay": "none",
    "sfx": [],
-   "pause_after": 1.0
+   "pause_after": 0.8
   },
   {
-   "say": "My phone buzzed. A photo of me, in the lobby. Taken from behind.",
+   "say": "Then a text. A photo of me, outside. Taken from behind.",
    "cap": "Taken from BEHIND.",
    "img": "phone",
    "move": "push",
@@ -119,8 +135,8 @@
   "cap1": "LOOK BACK,",
   "cap2": "OR KEEP WALKING?"
  },
- "summary": "Every exit from the 4th floor leads into her bedroom, and her phone is stuck on 4:44 for an hour. Room 444 tells her to wait for 5:55 because 'she' can't follow then. At 5:55 she runs down the stairs and counts seven floors in a five-floor building, then reaches the lobby and gets outside for the first time. A text arrives with a photo of her in the lobby, taken from behind.",
- "cliffhanger": "I got out. Then a photo of me arrived, taken from behind.",
+ "summary": "Every exit from the 4th floor leads into her bedroom and the time is stuck at 4:44. Room 444 tells her to wait for 5:55 because 'she' can't follow then. At 5:55 she runs down the stairs and counts seven floors in a five-floor building. She braces for her bedroom again, but the door opens onto the street and she is outside for the first time. A text arrives with a photo of her, outside, taken from behind.",
+ "cliffhanger": "I finally got out. Then a photo of me arrived, taken from behind.",
  "youtube_title": "I Finally Got Out… Then This Photo Arrived 📸 | 4:44 Loop Horror, Part 10 #shorts",
  "youtube_hook": "The stairs only work at 5:55. She finally escapes the building, and someone is already behind her.",
  "instagram_hook": "Haunted apartment escape: the stairs only work at 5:55 📸 4:44 series, Part 10\nI counted 7 floors in a 5-floor building. Then someone sent me a photo of me, from behind."

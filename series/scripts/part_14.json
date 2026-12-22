@@ -20,6 +20,12 @@
    "desc": "looking down at bare feet and the hem of a dirty white dress on a dark hallway floor"
   }
  ],
+ "story_loop": {
+  "stakes": "One try at 5:55 to break the loop, or stay on the 4th floor for good",
+  "question": "What was Room 444 before?",
+  "head_fake": "It works: the door opens on her warm, empty apartment and it feels like a happy ending",
+  "payoff": "It was Room 404; the loop breaks, and she is wearing the woman's dirty white dress"
+ },
  "lines": [
   {
    "say": "To break the loop, say the room's real number.",
@@ -32,8 +38,8 @@
    "pause_after": 0.0
   },
   {
-   "say": "Room four four four used to be four oh four. Before her.",
-   "cap": "It used to be FOUR OH FOUR.",
+   "say": "Room four four four wasn't always four four four.",
+   "cap": "It wasn't always 444.",
    "img": "door",
    "move": "drift",
    "light": "dying",
@@ -50,7 +56,7 @@
    "overlay": "phone",
    "sfx": [],
    "pause_after": 0.0,
-   "phone": "say it at 5:55|only once"
+   "phone": "say it at 5:55|you get one try"
   },
   {
    "say": "Five fifty-five. I put my mouth to the door.",
@@ -77,8 +83,8 @@
    "pause_after": 1.2
   },
   {
-   "say": "The brass numbers slid. Four four four became four oh four.",
-   "cap": "444 became FOUR OH FOUR",
+   "say": "The brass numbers slid. Four oh four.",
+   "cap": "FOUR OH FOUR",
    "img": "door",
    "move": "reveal",
    "light": "flicker",
@@ -89,8 +95,8 @@
    "pause_after": 0.0
   },
   {
-   "say": "The door opened. My apartment. Empty. Warm.",
-   "cap": "EMPTY. Warm.",
+   "say": "The door opened. My apartment. Warm. I was home.",
+   "cap": "I was HOME.",
    "img": "front",
    "move": "pull",
    "light": "steady",
@@ -99,7 +105,7 @@
    "pause_after": 0.8
   },
   {
-   "say": "Then I looked down. I was wearing a dirty white dress.",
+   "say": "Then I looked down. A dirty white dress.",
    "cap": "a dirty WHITE dress",
    "img": "white_dress",
    "move": "reveal",
@@ -125,8 +131,8 @@
   "cap1": "GO IN,",
   "cap2": "OR RUN?"
  },
- "summary": "Room 444 used to be Room 404, and saying the real number at 5:55 can break the loop. At 5:55 she whispers 'four, oh, four' against the door, the brass numbers slide back to 404, and the door opens on her own empty, warm apartment. Then she looks down and sees she is barefoot in a dirty white dress, the woman's dress.",
- "cliffhanger": "The loop broke. Then I saw I was wearing her dirty white dress.",
+ "summary": "Room 444 wasn't always 444, and saying its real number at 5:55 can break the loop, with one try. At 5:55 she whispers 'four, oh, four' against the door, the brass numbers slide back to 404, and the door opens on her own warm, empty apartment. Then she looks down and sees she is barefoot in a dirty white dress, the woman's dress.",
+ "cliffhanger": "The loop broke and I was home. Then I saw I was wearing her dirty white dress.",
  "youtube_title": "I Broke the Loop… Then I Looked Down 👗 | 4:44 Loop Horror, Part 14 #shorts",
  "youtube_hook": "To break the loop, say the room's real number. It works. That's the problem.",
  "instagram_hook": "Room 444 horror: say the real number to break the loop 🚪 4:44 series, Part 14\nI whispered 404 at 5:55 and my door opened. Then I looked down at what I was wearing."

@@ -29,6 +29,12 @@
    "desc": "closed pharmacy at night under a glowing green cross sign, green light on the wet pavement"
   }
  ],
+ "story_loop": {
+  "stakes": "Wet bare feet are behind her and only green light keeps 'her' away",
+  "question": "Who is waving from her window?",
+  "head_fake": "Viewers expect the woman in the white dress; it's a girl in the narrator's own red hoodie",
+  "payoff": "Room 444: she took your place. The footsteps stop at the edge of the green, then the sign starts to die"
+ },
  "lines": [
   {
    "say": "If you hear her behind you, stand in green light.",
@@ -41,8 +47,8 @@
    "pause_after": 0.0
   },
   {
-   "say": "Outside, every window was dark. Except the fourth floor.",
-   "cap": "the 4th FLOOR",
+   "say": "Outside, my building was dark. Except one window. Mine.",
+   "cap": "Except one. MINE.",
    "img": "window4",
    "move": "reveal",
    "light": "dying",
@@ -51,8 +57,8 @@
    "pause_after": 0.0
   },
   {
-   "say": "In it, a girl in a red hoodie. Waving at me.",
-   "cap": "a RED hoodie",
+   "say": "Someone in it was waving. Not the woman in white.",
+   "cap": "NOT the woman in white",
    "img": "window4",
    "move": "push",
    "light": "dark",
@@ -61,6 +67,16 @@
     "heartbeat_start"
    ],
    "pause_after": 0.0
+  },
+  {
+   "say": "A girl. In my red hoodie.",
+   "cap": "In MY red hoodie.",
+   "img": "window4",
+   "move": "push",
+   "light": "dark",
+   "overlay": "none",
+   "sfx": [],
+   "pause_after": 0.6
   },
   {
    "say": "Room four four four:",
@@ -86,7 +102,7 @@
    "pause_after": 0.0
   },
   {
-   "say": "The only green light: a pharmacy sign. I ran.",
+   "say": "The only green: a pharmacy sign. I ran.",
    "cap": "a pharmacy SIGN",
    "img": "pharmacy",
    "move": "shake",
@@ -98,17 +114,17 @@
    "pause_after": 0.0
   },
   {
-   "say": "The footsteps stopped. Right at the edge of the green.",
-   "cap": "Right at the EDGE.",
+   "say": "The steps stopped at the edge of the green.",
+   "cap": "At the EDGE.",
    "img": "pharmacy",
    "move": "pull",
    "light": "steady",
    "overlay": "none",
    "sfx": [],
-   "pause_after": 1.0
+   "pause_after": 0.8
   },
   {
-   "say": "Then the sign flickered. Four forty-four. And it started going out.",
+   "say": "Then the sign flickered. And started going out.",
    "cap": "it started going OUT",
    "img": "pharmacy",
    "move": "reveal",
@@ -136,8 +152,8 @@
   "cap1": "STAY IN THE LIGHT,",
   "cap2": "OR RUN?"
  },
- "summary": "Outside, every window of her building is dark except one on the 4th floor, where a girl in a red hoodie waves at her. Room 444 texts that 'she took your place' and tells her to find green light. Wet bare footsteps follow her, and she runs into the green glow of a pharmacy sign, where the footsteps stop at the edge. At 4:44 the sign flickers and starts to go out.",
- "cliffhanger": "The green light kept her away. At 4:44 it started going out.",
+ "summary": "Outside, every window of her building is dark except her own on the 4th floor, where someone waves at her: not the woman in white but a girl in the narrator's red hoodie. Room 444 texts that 'she took your place' and to find green light. Wet bare footsteps follow her and she runs into the green glow of a pharmacy sign, where the footsteps stop at the edge. Then the sign flickers and starts to go out.",
+ "cliffhanger": "The green light kept her away. Then it started going out.",
  "youtube_title": "She's Living in My Apartment Now 🟩 | 4:44 Loop Horror, Part 11 #shorts",
  "youtube_hook": "If you hear her behind you, stand in green light. Someone in a red hoodie is waving from her window.",
  "instagram_hook": "Ghost story rule: stand in the green light 🟩 4:44 series, Part 11\nA girl in MY red hoodie waved at me from MY window. Then bare feet followed me down the street."
